@@ -8,7 +8,7 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-/** A hoe and a grass block make farmland, the soil crop farms need. The hoe survives but loses 1 durability. */
+/** A hoe and a dirt (or grass) block make farmland, the soil crop farms need. The hoe survives but loses 1 durability. */
 public class HoeTillRecipe extends CustomRecipe {
     @Override
     public boolean matches(CraftingInput input, Level level) {
@@ -16,7 +16,7 @@ public class HoeTillRecipe extends CustomRecipe {
         for (ItemStack stack : input.items()) {
             if (stack.isEmpty()) continue;
             if (stack.is(net.minecraft.tags.ItemTags.HOES) && stack.isDamageableItem()) hoes++;
-            else if (stack.is(Items.GRASS_BLOCK)) grass++;
+            else if (stack.is(Items.DIRT) || stack.is(Items.GRASS_BLOCK)) grass++;
             else other++;
         }
         return hoes == 1 && grass == 1 && other == 0;
