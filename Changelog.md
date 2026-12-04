@@ -33,6 +33,7 @@ Versions are listed newest first, each with its commit and date.
 - **Progress bar and fluid tank** no longer wrap or cap with very long cycles or large tank capacities (menu data is 16-bit).
 - **Silk Touch pickup flag** can no longer stay armed after a cancelled break and swallow the contents of a later break.
 - **Upgrade `when_drops` scopes** now also match a drop's Silk Touch, smelted and Fire Aspect forms.
+- **Mob Farm crash:** the mob shown in a Mob Farm had no entity ID, so the game crashed with "Tried to access entity ID before ID assignment" as soon as one was in view.
 - **Chunk Loader** drops saved positions whose farm no longer exists, so they cannot keep a chunk loaded forever.
 - Datapack validation: `divisor`, `chance`, `base_ticks`, `visual_ticks` and Convert Drops output `count` are range-checked.
 

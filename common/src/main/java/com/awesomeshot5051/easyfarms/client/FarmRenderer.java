@@ -112,7 +112,12 @@ public class FarmRenderer implements BlockEntityRenderer<FarmBlockEntity, FarmRe
             case "mob" -> {
                 if (!visible) return;
                 EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(visual.target());
-                Entity entity = entityCache.computeIfAbsent(type, t -> t.create(level, EntitySpawnReason.LOAD));
+                Entity entity = entityCache.computeIfAbsent(type, t -> {
+                    Entity created = t.create(level, EntitySpawnReason.LOAD);
+                    // never added to the world, so it has no network id; renderers read it (Minecraft throws "before ID assignment")
+                    if (created != null) created.setId(-1000);
+                    return created;
+                });
                 if (entity == null) return;
                 if (entity instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep) sheep.setColor(farm.getColor());
                 EntityRenderState mob = context.entityRenderer().extractEntity(entity, partialTick);
