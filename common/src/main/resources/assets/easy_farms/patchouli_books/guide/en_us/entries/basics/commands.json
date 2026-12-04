@@ -1,0 +1,15 @@
+{
+  "name": "Commands",
+  "category": "easy_farms:basics",
+  "icon": "minecraft:command_block",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "For server owners and pack authors (permission level 2):$(br2)$(thing)/easyfarms validate$(): lists datapack content that cannot work, such as drops that are not items, empty tool tags, recipes with no output and duplicate recipes. The same list is written to the log after every datapack reload."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)/easyfarms dump tiers$(), $(thing)cards$() and $(thing)recipes [kind]$(): list what the loaded datapacks define."
+    }
+  ]
+}

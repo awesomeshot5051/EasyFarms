@@ -9,8 +9,23 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+repositories {
+    maven {
+        name = 'Create (Ponder, Catnip)'
+        url = 'https://maven.createmod.net'
+        content {
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'net.createmod.catnip'
+        }
+    }
+}
+
 dependencies {
     compileOnly project(':common')
+
+    // Ponder (bundled in Create): the "how it works" scenes are registered through its plugin API, only while it is loaded.
+    compileOnly("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}") { transitive = false }
+    compileOnly("net.createmod.catnip:Catnip-NeoForge-${minecraft_version}:${catnip_version}") { transitive = false }
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')
 
@@ -39,6 +54,11 @@ dependencies {
     localRuntime "maven.modrinth:patchouli:${patchouli_neoforge_version}"
 
     boolean datagen = gradle.startParameter.taskNames.any { it.toLowerCase().contains('rundata') }
+    // Create (dev runtime only) so the Create datapack and the Ponder scenes can be tried in the dev client. It bundles Flywheel, Ponder and
+    // Registrate, so nothing else is needed. Turn off with with_create=false in gradle.properties.
+    if (project.findProperty('with_create')?.toString() != 'false' && !datagen) {
+        localRuntime("maven.modrinth:create:${create_version}") { transitive = false }
+    }
     if (project.findProperty('with_content_mods')?.toString() == 'true' && !datagen) {
         localRuntime "maven.modrinth:ae2:${ae2_version}"
         localRuntime "maven.modrinth:extended-ae:${extendedae_version}"

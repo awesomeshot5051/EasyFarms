@@ -1,0 +1,13 @@
+{
+  "title": "Making Resources with a Farm",
+  "schematic": "easy_farms:farm_basic",
+  "components": ["easy_farms:resource_farm", "easy_farms:plant_farm", "easy_farms:mob_farm", "easy_farms:liquid_farm"],
+  "steps": [
+    {"show": {"from": [0, 1, 0], "to": [4, 2, 4]}, "ticks": 20},
+    {"text": "A farm is a glass case that makes the same drops over and over, as long as it has its inputs and a tool.", "at": [2, 1, 2], "ticks": 90},
+    {"outline": {"from": [2, 1, 2], "to": [2, 1, 2]}, "ticks": 50, "color": "input"},
+    {"text": "Put the inputs and the tool in the farm's slots. Break time depends on the tool's tier.", "at": [2, 1, 2], "ticks": 90, "color": "input"},
+    {"text": "Finished items collect in the output slots. Hoppers, pipes and chests next to the farm can take them out.", "at": [3, 1, 2], "ticks": 90, "color": "output"},
+    {"text": "Upgrade cards change what a farm does: speed, smelting, capacity, auto-export and more.", "at": [2, 1, 2], "ticks": 90, "color": "green"}
+  ]
+}

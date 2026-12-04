@@ -40,6 +40,9 @@ public class FarmChunkLoaders extends SavedData {
         Set<Long> set = data.farms.get(key);
         if (loading) {
             if (set == null) set = data.farms.computeIfAbsent(key, k -> new HashSet<>());
+            // drop positions whose farm is gone (removed while the world was off), so they cannot pin the chunk forever
+            if (set.size() > 1 && set.removeIf(l -> l != pos.asLong() && level.hasChunkAt(BlockPos.of(l))
+                    && !(level.getBlockEntity(BlockPos.of(l)) instanceof FarmBlockEntity))) data.setDirty();
             if (set.add(pos.asLong())) data.setDirty();
             if (set.size() == 1 && !data.owned.contains(key) && level.setChunkForced(chunk.x, chunk.z, true)) {
                 data.owned.add(key);

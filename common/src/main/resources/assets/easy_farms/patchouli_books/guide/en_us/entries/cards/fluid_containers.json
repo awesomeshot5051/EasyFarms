@@ -1,0 +1,11 @@
+{
+  "name": "Fluid Containers",
+  "category": "easy_farms:cards",
+  "icon": "minecraft:bucket",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Liquid Farm$() fills its tank each cycle. Right-click it with an empty bottle or bucket to take fluid out; the containers it knows (water, honey, milk...) are datapack data.$(br2)Hoppers and pipes can also drain the tank. Capacity cards double the tank for each card installed."
+    }
+  ]
+}

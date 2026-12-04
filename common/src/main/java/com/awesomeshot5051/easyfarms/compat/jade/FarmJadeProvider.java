@@ -32,6 +32,9 @@ public enum FarmJadeProvider implements IBlockComponentProvider, IServerDataProv
         data.putString("Fluid", s.fluid());
         data.putInt("FluidAmount", s.fluidAmount());
         data.putInt("FluidCap", s.fluidCapacity());
+        data.putLong("Cycles", s.cycles());
+        data.putLong("Items", s.items());
+        data.putInt("Blocked", s.blockReason());
     }
 
     @Override
@@ -40,7 +43,8 @@ public enum FarmJadeProvider implements IBlockComponentProvider, IServerDataProv
         if (!data.contains("Running")) return;
         FarmInfo.Snapshot s = new FarmInfo.Snapshot(data.getBoolean("Running"), data.getBoolean("EnvOk"), data.getInt("Progress"), data.getString("Tool"),
                 data.getLong("DaysLeft"), data.getBoolean("Infinite"),
-                data.getLong("Energy"), data.getLong("EnergyCap"), data.getString("Fluid"), data.getInt("FluidAmount"), data.getInt("FluidCap"));
+                data.getLong("Energy"), data.getLong("EnergyCap"), data.getString("Fluid"), data.getInt("FluidAmount"), data.getInt("FluidCap"),
+                data.getLong("Cycles"), data.getLong("Items"), data.getInt("Blocked"));
         for (Component line : s.lines()) tooltip.add(line);
         var helper = snownee.jade.api.ui.IElementHelper.get();
         // Bars sit below all the other lines: the tank first, the ME bar last. Same style: coloured fill, value in the middle.

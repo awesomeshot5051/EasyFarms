@@ -1,0 +1,11 @@
+{
+  "title": "Upgrade Cards",
+  "schematic": "easy_farms:farm_basic",
+  "components": ["easy_farms:upgrade_card", "easy_farms:resource_farm", "easy_farms:plant_farm", "easy_farms:mob_farm"],
+  "steps": [
+    {"show": {"from": [0, 1, 0], "to": [4, 2, 4]}, "ticks": 20},
+    {"text": "Right-click the farm with an upgrade card to install it. Cards go in the farm's upgrade slots.", "at": [2, 1, 2], "ticks": 90, "color": "blue"},
+    {"text": "Some cards need catalysts: extra items fed in from the back of the farm.", "at": [2, 1, 2], "ticks": 90},
+    {"text": "A card can only be used on the farm kinds it lists, and some cards cannot be combined. The farm's screen says why a card is refused.", "at": [2, 1, 2], "ticks": 110, "color": "red"}
+  ]
+}

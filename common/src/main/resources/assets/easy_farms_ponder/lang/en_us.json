@@ -1,0 +1,13 @@
+{
+  "easy_farms.ponder.tag.farms": "Easy Farms",
+  "easy_farms.ponder.tag.farms.description": "Glass-case farms that make resources, crops and mob drops, and the upgrade cards that change them",
+  "easy_farms.ponder.farm_intro.header": "Making Resources with a Farm",
+  "easy_farms.ponder.farm_intro.text_1": "A farm is a glass case that makes the same drops over and over, as long as it has its inputs and a tool.",
+  "easy_farms.ponder.farm_intro.text_2": "Put the inputs and the tool in the farm's slots. Break time depends on the tool's tier.",
+  "easy_farms.ponder.farm_intro.text_3": "Finished items collect in the output slots. Hoppers, pipes and chests next to the farm can take them out.",
+  "easy_farms.ponder.farm_intro.text_4": "Upgrade cards change what a farm does: speed, smelting, capacity, auto-export and more.",
+  "easy_farms.ponder.upgrade_cards.header": "Upgrade Cards",
+  "easy_farms.ponder.upgrade_cards.text_1": "Right-click the farm with an upgrade card to install it. Cards go in the farm's upgrade slots.",
+  "easy_farms.ponder.upgrade_cards.text_2": "Some cards need catalysts: extra items fed in from the back of the farm.",
+  "easy_farms.ponder.upgrade_cards.text_3": "A card can only be used on the farm kinds it lists, and some cards cannot be combined. The farm's screen says why a card is refused."
+}

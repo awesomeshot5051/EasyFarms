@@ -9,7 +9,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(thing)Brown Mushroom$()$(br)In: Grass Block + Brown Mushroom$(br)Out: Brown Mushroom x1-4, Mushroom Stem x1-4 (5%), Mushroom Stem x1-4 (0%)$(br)$(7)No tool needed$()"
+      "text": "$(thing)Brown Mushroom$()$(br)In: Grass Block or Dirt + Brown Mushroom$(br)Out: Brown Mushroom x1-4, Mushroom Stem x1-4 (5%), Mushroom Stem x1-4 (0%)$(br)$(7)No tool needed$()"
     },
     {
       "type": "patchouli:text",

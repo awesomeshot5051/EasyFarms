@@ -1,0 +1,15 @@
+{
+  "name": "Side Modes",
+  "category": "easy_farms:cards",
+  "icon": "easy_farms:auto_export_upgrade",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "With the $(item)Auto-Export Upgrade$(), the farm screen gets a side panel: each face of the farm can be set to $(item)input$(), $(item)output$() or $(item)off$().$(br2)Output faces push the farm's items into the inventory next to them. Input faces accept items from hoppers and pipes. The back face still only feeds the catalyst slots."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The Memory Card copies the side modes along with the other settings."
+    }
+  ]
+}

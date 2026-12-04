@@ -1,0 +1,11 @@
+{
+  "name": "Tool Abilities",
+  "category": "easy_farms:cards",
+  "icon": "minecraft:diamond_pickaxe",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A tool can give the farm effects by itself, as if cards were installed: a datapack lists the data components that mark such a tool, and the effects it gives.$(br2)This is how a mod's tool upgrades (a smelting upgrade on a pickaxe, for example) work in a farm with no code. Recipe viewers show those recipes with the upgraded tool."
+    }
+  ]
+}

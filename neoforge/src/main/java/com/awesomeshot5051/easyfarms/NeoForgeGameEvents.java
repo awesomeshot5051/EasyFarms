@@ -14,6 +14,11 @@ public class NeoForgeGameEvents {
         event.getRelevantPlayers().forEach(player -> com.awesomeshot5051.easyfarms.farm.LootPreview.send(event.getPlayerList().getServer(), player));
     }
 
+    @SubscribeEvent
+    public static void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        com.awesomeshot5051.easyfarms.command.FarmCommands.register(event.getDispatcher());
+    }
+
     /** Cards and dyes work on a farm while sneaking. */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {

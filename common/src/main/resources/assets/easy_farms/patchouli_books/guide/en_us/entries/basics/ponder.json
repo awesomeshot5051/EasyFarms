@@ -1,0 +1,11 @@
+{
+  "name": "Ponder Scenes",
+  "category": "easy_farms:basics",
+  "icon": "minecraft:spyglass",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "With $(item)Create$() installed, hold the $(item)W$() key over a farm or an upgrade card to see a short animated scene of how it works.$(br2)Scenes are data: any resource pack can add one as a JSON file in $(item)assets/<namespace>/easy_farms_ponder/$()."
+    }
+  ]
+}

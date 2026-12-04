@@ -63,9 +63,24 @@ public final class LootPreview {
         return result;
     }
 
+    /** The last computed preview and the recipe manager it was computed for (a datapack reload makes a new manager). */
+    private static java.lang.ref.WeakReference<Object> cachedFor = new java.lang.ref.WeakReference<>(null);
+    private static Map<ResourceLocation, List<Entry>> cached = Map.of();
+
+    /** The preview for the current datapacks: rolled once per reload, not once per joining player. */
+    private static synchronized Map<ResourceLocation, List<Entry>> cachedCompute(MinecraftServer server) {
+        Object key = server.getRecipeManager();
+        if (cachedFor.get() != key) {
+            com.awesomeshot5051.easyfarms.command.FarmValidator.logReport(server);   // once per datapack reload
+            cached = compute(server);
+            cachedFor = new java.lang.ref.WeakReference<>(key);
+        }
+        return cached;
+    }
+
     /** Sends the preview to one player (called after a datapack sync and on join). */
     public static void send(MinecraftServer server, ServerPlayer player) {
-        Map<ResourceLocation, List<Entry>> preview = compute(server);
+        Map<ResourceLocation, List<Entry>> preview = cachedCompute(server);
         if (!preview.isEmpty()) Services.PLATFORM.sendToPlayer(player, new LootPreviewPayload(preview));
     }
 }

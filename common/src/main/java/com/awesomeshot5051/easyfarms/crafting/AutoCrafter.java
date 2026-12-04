@@ -76,7 +76,12 @@ public final class AutoCrafter {
         for (int slot = 0; slot < outputs.getSlots() && left > 0; slot++) {
             ItemStack held = outputs.getStackInSlot(slot);
             if (!ItemStack.isSameItemSameComponents(held, stack)) continue;
-            left -= outputs.extractItem(slot, left, false).getCount();
+            // extractItem is capped at one normal stack per call, and a slot can hold more with a Capacity card
+            while (left > 0) {
+                int got = outputs.extractItem(slot, left, false).getCount();
+                if (got <= 0) break;
+                left -= got;
+            }
         }
     }
 

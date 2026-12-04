@@ -1,8 +1,32 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+import java.util.regex.Pattern
+
+plugins {
+    id 'net.darkhax.curseforgegradle' version '1.3.33'
+}
+
 // Root project: one entry point for building everything.
 //
 //   ./gradlew buildAll   builds the NeoForge and Fabric jars and copies them to dist/
 //   ./gradlew build      same builds, without the copy (also runs checks)
 //   ./gradlew cleanAll   removes build output and dist/
+//
+// Publishing (each of these has a CurseForge, a Modrinth and an "All" form: publishAll, checkAll, previewAll):
+//   ./gradlew publishStatus       shows, per selected version, whether it is already on CurseForge / Modrinth (uploads nothing)
+//   ./gradlew previewAll          prints exactly what publishAll would upload (no token needed, uploads nothing)
+//   ./gradlew checkAll            checks project ids, tokens, changelog sections and jars
+//   ./gradlew publishAll          checks, builds if needed, then uploads whatever is not already on each site
+//   ./gradlew publishCurseForge | publishModrinth    one site only
+//   ./gradlew markPublished -Psite=curseforge   records the selected versions as already uploaded (see published.json)
+// Choosing versions, with nothing to type: run publish_<mc>_<version> from the "publish versions" group of the Gradle window (one per version
+//   in dist/), or publishMissing for every version a site lacks. A plain publishAll does this branch's own version (built fresh).
+//   From a terminal you can also use:  -Pmc=1.21.1,26.1.2   Minecraft versions;  -Pver=3.2.0   mod versions;  either can be "all"
+//   The jars come from dist/ (EasyFarms-<loader>-<mc>-<modversion>.jar), so older versions upload without checking out their branch.
+//   -Pforce              upload even if the version is already recorded / found on the site
+//   e.g. ./gradlew publishModrinth -Pmc=1.21.1,26.1.2 -Pver=3.2.0
 
 // Task paths, resolved lazily because the root script is evaluated before the subprojects.
 def releaseTasks = [':neoforge:jar', ':fabric:remapJar']
@@ -13,7 +37,8 @@ tasks.register('buildAll') {
     dependsOn releaseTasks
     doLast {
         copy {
-            from releaseTasks.collect { tasks.getByPath(it).archiveFile }
+            from releaseTasks.collect {tasks.getByPath(it).archiveFile
+                 }
             into layout.projectDirectory.dir('dist')
         }
         logger.lifecycle("Jars copied to ${file('dist')}")
@@ -26,3 +51,512 @@ tasks.register('cleanAll') {
     dependsOn subprojects.collect { it.tasks.named('clean') }
     doLast { delete layout.projectDirectory.dir('dist') }
 }
+
+// ---- CurseForge ----------------------------------------------------------------------------------------------------------------
+// One file per loader per selected version (see "Choosing versions" at the top; default: this branch's version from gradle.properties). Needs:
+//   CFAPI.env          in the project root (git-ignored, never committed): your API token from
+//                      https://legacy.curseforge.com/account/api-tokens, either alone on a line or as NAME=TOKEN
+//   curseforge_project_id in gradle.properties (the number on the project's CurseForge page).
+// The token file is only opened when a task that needs it runs, and the token is never printed. (For CI without the file, the
+// CURSEFORGE_TOKEN environment variable or a curseforge_token Gradle property still work.)
+
+def curseLoaders = [neoforge: 'NeoForge', fabric: 'Fabric']
+
+def curseSetting = { String name, String env = null ->
+    def value = findProperty(name) ?: (env ? System.getenv(env) : null)
+    value?.toString()?.trim() ?: null
+}
+
+// The token file: CFAPI.env in the project root (curseforge_token_file points somewhere else).
+def curseTokenFile = {
+    def custom = findProperty('curseforge_token_file')
+    custom ? file(custom.toString()) : layout.projectDirectory.file('CFAPI.env').asFile
+}
+
+// The API token, read only when it is asked for and never logged or put in an error message. CFAPI.env may hold the bare token, or
+// NAME=TOKEN lines (an "export " prefix, quotes and # comments are fine); if there are several, the one named like TOKEN/KEY/CF wins.
+def curseToken = {
+    def tokenFile = curseTokenFile()
+    if (tokenFile.isFile()) {
+        def values = [:]
+        def bare = null
+        tokenFile.eachLine('UTF-8') { raw ->
+            def line = raw.replace('\uFEFF', '').trim()
+            if (!line || line.startsWith('#')) return
+            if (line.startsWith('export ')) line = line.substring(7).trim()
+            def eq = line.indexOf('=')
+            if (eq < 0) {
+                bare = bare ?: line
+                return
+            }
+            def value = line.substring(eq + 1).trim()
+            if (value.length() >= 2 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) {
+                value = value.substring(1, value.length() - 1)
+            }
+            values[line.substring(0, eq).trim().toUpperCase()] = value
+        }
+        def named = values.find { name, value -> value && (name.contains('TOKEN') || name.contains('KEY') || name.contains('CF')) }
+        def token = named?.value ?: values.values().find { it } ?: bare
+        if (token) return token
+    }
+    curseSetting('curseforge_token', 'CURSEFORGE_TOKEN')   // CI fallback
+}
+
+// ---- Choosing versions ---------------------------------------------------------------------------------------------------------
+def jarPrefix = mod_name.replace(' ', '')
+
+// The selection comes from, in order: -Pmc / -Pver, the name of the task that was run (publish_<mc>_<ver>, publishMissing, publishStatus:
+// these appear in the IDE's Gradle window, so nothing has to be typed), or this branch's own version.
+def requestedTasks = gradle.startParameter.taskNames.collect { it.tokenize(':').last() }
+def pickedByTask = requestedTasks.findResult { name ->
+    def m = (name =~ /^publish_([^_]+)_([^_]+)$/)
+    m.matches() ? [m.group(1), m.group(2)] : null
+}
+def allByTask = requestedTasks.any { it in ['publishMissing', 'publishStatus'] }
+def csv = { String name, int pick ->
+    def raw = findProperty(name)?.toString()?.trim()
+    if (raw) return raw.split(',')*.trim().findAll { it }
+    if (pickedByTask) return [pickedByTask[pick]]
+    if (allByTask) return ['all']
+    [(pick == 0 ? minecraft_version : mod_version).toString()]
+}
+def wantedMc = csv('mc', 0)
+def wantedVer = csv('ver', 1)
+def forceUpload = findProperty('force') != null && findProperty('force').toString() != 'false'
+def matchesWanted = { String mc, String ver ->
+    (wantedMc.contains('all') || wantedMc.contains(mc)) && (wantedVer.contains('all') || wantedVer.contains(ver))
+}
+def isCurrentBuild = { Map e -> e.mc == minecraft_version.toString() && e.ver == mod_version.toString() }
+
+// Every (loader, Minecraft version, mod version) that matches the selection: jars found in dist/, plus this branch's own version, whose
+// jars buildAll is about to produce.
+def selected = []
+def addEntry = { String loader, String mc, String ver ->
+    def key = "${loader}|${mc}|${ver}".toString()
+    if (selected.any { it.key == key }) return
+    selected << [key: key, loader: loader, loaderName: curseLoaders[loader], mc: mc, ver: ver,
+                 jar: layout.projectDirectory.file("dist/${jarPrefix}-${loader}-${mc}-${ver}.jar").asFile]
+}
+def jarPattern = Pattern.compile('^' + Pattern.quote(jarPrefix) + '-(neoforge|fabric)-([^-]+)-([^-]+)\\.jar$')
+def distDir = layout.projectDirectory.dir('dist').asFile
+(distDir.isDirectory() ? distDir.listFiles().toList() : []).each { f ->
+    def m = jarPattern.matcher(f.name)
+    if (m.matches() && matchesWanted(m.group(2), m.group(3))) addEntry(m.group(1), m.group(2), m.group(3))
+}
+if (matchesWanted(minecraft_version.toString(), mod_version.toString())) curseLoaders.keySet().each { addEntry(it, minecraft_version.toString(), mod_version.toString()) }
+selected.sort { a, b -> a.mc <=> b.mc ?: a.ver <=> b.ver ?: a.loader <=> b.loader }
+def needsBuild = matchesWanted(minecraft_version.toString(), mod_version.toString())
+
+// One task per version found in dist/ (plus this branch's own), in the Gradle window under "publish versions": double-click to push that
+// version, both loaders, to both sites, skipping what is already there. Re-sync Gradle after new jars appear in dist/.
+def knownVersions = new TreeSet()
+(distDir.isDirectory() ? distDir.listFiles().toList() : []).each { f ->
+    def m = jarPattern.matcher(f.name)
+    if (m.matches()) knownVersions << [m.group(2), m.group(3)].join('_')
+}
+knownVersions << [minecraft_version, mod_version].join('_')
+knownVersions.each { pair ->
+    def (mc, ver) = pair.split('_').toList()
+    tasks.register("publish_${mc}_${ver}".toString()) {
+        group = 'publish versions'
+        description = "Publishes Minecraft ${mc}, mod ${ver} (both loaders) to CurseForge and Modrinth, skipping what is already there.".toString()
+        dependsOn 'publishAll'
+    }
+}
+tasks.register('publishMissing') {
+    group = 'publishing'
+    description = 'Publishes EVERY version in dist/ that Modrinth lacks (checked live). MODRINTH ONLY: CurseForge cannot be checked live, so it is never bulk-uploaded.'
+    dependsOn 'publishModrinth'
+}
+
+// published.json (project root, committed, not secret): what the CurseForge upload has recorded as uploaded. CurseForge's upload API cannot
+// list existing files, so this is the record; markPublished adds versions that were uploaded by hand. Modrinth is checked live instead.
+def ledgerFile = layout.projectDirectory.file('published.json').asFile
+def readLedger = { ledgerFile.isFile() ? (new JsonSlurper().parse(ledgerFile) as Map) : [:] }
+def ledgerHas = { String site, Map e -> ((readLedger()[site] ?: []) as List).contains(e.key) }
+def ledgerAdd = { String site, Collection entries ->
+    def ledger = readLedger()
+    def keys = new TreeSet(((ledger[site] ?: []) as List))
+    entries.each { keys << it.key }
+    ledger[site] = keys as List
+    ledgerFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(new TreeMap(ledger))) + '\n'
+}
+
+// What is on CurseForge. The upload token (CFAPI.env) can only upload, but CurseForge's core API can list a project's files with a
+// different key: create one in the CurseForge developer console (https://console.curseforge.com) and put it in CFREAD.env (project root,
+// git-ignored; alone on a line or NAME=KEY). With it, uploads are checked against the real file list (by jar file name); without it, the
+// published.json record is used instead. The listing is fetched only when a task that needs it runs, never while Gradle configures.
+def cfReadKey = {
+    def custom = findProperty('curseforge_read_key_file')
+    def f = custom ? file(custom.toString()) : layout.projectDirectory.file('CFREAD.env').asFile
+    def found = null
+    if (f.isFile()) {
+        f.eachLine('UTF-8') { raw ->
+            def line = raw.replace('﻿', '').trim()
+            if (!line || line.startsWith('#') || found) return
+            if (line.startsWith('export ')) line = line.substring(7).trim()
+            def eq = line.indexOf('=')
+            def value = (eq < 0 ? line : line.substring(eq + 1)).trim()
+            if (value.length() >= 2 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) value = value.substring(1, value.length() - 1)
+            if (value) found = value
+        }
+    }
+    found ?: curseSetting('curseforge_read_key', 'CURSEFORGE_READ_KEY')
+}
+def cfLiveCache = [:]
+def cfLive = {   // list of the project's files from CurseForge, or null when no read key is configured
+    if (cfLiveCache.containsKey('files')) return cfLiveCache.files
+    def key = cfReadKey()
+    def id = curseSetting('curseforge_project_id')
+    def files = null
+    if (key && id) {
+        files = []
+        int index = 0, total = 1
+        while (index < total) {
+            def conn = (HttpURLConnection) URI.create("https://api.curseforge.com/v1/mods/${id}/files?pageSize=50&index=${index}").toURL().openConnection()
+            conn.setRequestProperty('x-api-key', key)
+            conn.setRequestProperty('Accept', 'application/json')
+            conn.setRequestProperty('User-Agent', "${jarPrefix}-gradle-publisher")
+            int status = conn.responseCode
+            if (status != 200) throw new GradleException("CurseForge refused the file listing (HTTP ${status}): check the key in CFREAD.env and curseforge_project_id")
+            def json = new JsonSlurper().parseText(conn.inputStream.getText('UTF-8'))
+            files.addAll(json.data ?: [])
+            total = (json.pagination?.totalCount ?: 0) as int
+            index += 50
+            if (!(json.data)) break
+        }
+    }
+    cfLiveCache.files = files
+    files
+}
+def cfHas = { Map e ->   // already on CurseForge? the real listing when there is a key, else the published.json record
+    def live = cfLive()
+    live != null ? live.any { it.fileName == e.jar.name } : ledgerHas('curseforge', e)
+}
+
+// Guard: CurseForge treats the most recently uploaded file for a Minecraft version as the latest, so uploading an OLDER mod version after a
+// newer one is there would make the old one the download players get. Compared per Minecraft version; -Pforce overrides.
+def versionParts = { String v -> v.tokenize('.').collect { (it =~ /\d+/).find()?.toInteger() ?: 0 } }
+def isOlder = { String a, String b ->   // is version a older than b?
+    def x = versionParts(a), y = versionParts(b)
+    for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+        int p = i < x.size() ? x[i] : 0, q = i < y.size() ? y[i] : 0
+        if (p != q) return p < q
+    }
+    false
+}
+def newerRecorded = { String site, Map e ->   // a version already on the site for the same Minecraft version that is newer than e, or null
+    def known
+    def live = site == 'curseforge' ? cfLive() : null
+    if (live != null) {
+        known = live.collect { f -> def m = jarPattern.matcher(f.fileName ?: ''); m.matches() ? [m.group(2), m.group(3)] : null }.findAll { it }
+    } else {
+        known = ((readLedger()[site] ?: []) as List).collect { it.toString().split('\\|') }.findAll { it.length == 3 }.collect { [it[1], it[2]] }
+    }
+    known.findAll { it[0] == e.mc && isOlder(e.ver, it[1]) }.collect { it[1] }.max { a, b -> isOlder(a, b) ? -1 : 1 }
+}
+
+// This version's changelog: the "## <version>" section of Changelog.md (text after the version on the heading line, such as a date, is fine).
+def changelogFor = { String ver ->
+    def matcher = file('Changelog.md').text =~ /(?ms)^## ${Pattern.quote(ver)}(?![\d.])[^\r\n]*\r?\n(.*?)(?=^## |\z)/
+    if (!matcher.find() || !matcher.group(1).trim()) {
+        throw new GradleException("Changelog.md has no '## ${ver}' section: write it before publishing")
+    }
+    matcher.group(1).trim()
+}
+
+// CurseForge wants a Java version per file. This branch's is java_version; others come from curseforge_java_by_mc (e.g. 1.21.1=21,26.1.2=25).
+def javaByMc = [:]
+(curseSetting('curseforge_java_by_mc') ?: '').split(',').each { pair -> def kv = pair.split('='); if (kv.size() == 2) javaByMc[kv[0].trim()] = kv[1].trim() }
+def javaFor = { String mc -> mc == minecraft_version.toString() ? java_version.toString() : javaByMc[mc] }
+
+def releaseTypeFor = { String site -> curseSetting("${site}_release_type") ?: curseSetting('curseforge_release_type') ?: 'release' }
+
+def checkSelection = {
+    if (selected.isEmpty()) {
+        def have = (distDir.isDirectory() ? distDir.list().findAll { it.endsWith('.jar') }.sort() : [])
+        throw new GradleException("No jars match -Pmc=${wantedMc.join(',')} -Pver=${wantedVer.join(',')}. Found in dist/:\n  ${have.join('\n  ') ?: '(nothing)'}")
+    }
+    selected*.ver.unique().each { changelogFor(it) }
+    selected.each { e ->
+        if (!isCurrentBuild(e) && !e.jar.exists()) throw new GradleException("Missing ${e.jar.name} in dist/")
+    }
+}
+
+def describe = { Map e -> "${e.loaderName} ${e.mc} ${e.ver}".toString() }
+
+tasks.register('buildForPublish') {
+    description = 'Runs buildAll only when this branch\'s own version is part of the selection (older versions come from dist/).'
+    dependsOn(needsBuild ? ['buildAll'] : [])
+}
+
+// ---- CurseForge ----------------------------------------------------------------------------------------------------------------
+def cfTodoCache = [:]
+def cfTodoNow = {   // what still has to go to CurseForge; asks the site (when a read key exists), so only call it at execution time
+    if (cfTodoCache.todo == null) cfTodoCache.todo = selected.findAll { forceUpload || !cfHas(it) }
+    cfTodoCache.todo
+}
+
+tasks.register('previewCurseForge') {
+    group = 'publishing'
+    description = 'Prints what publishCurseForge would upload (uploads nothing, never opens the token file).'
+    doLast {
+        logger.lifecycle("CurseForge project: ${curseSetting('curseforge_project_id') ?: '(curseforge_project_id is not set)'}")
+        selected.each { e ->
+            def state = cfTodoNow().contains(e) ? 'WILL UPLOAD' : 'skip (already on CurseForge; -Pforce to upload anyway)'
+            def jar = e.jar.exists() ? '' : (isCurrentBuild(e) ? ' [built by this run]' : ' [JAR MISSING]')
+            logger.lifecycle("  ${describe(e)}: ${e.jar.name}${jar} -> ${state}")
+        }
+        logger.lifecycle("  release type ${releaseTypeFor('curseforge')}, Fabric requires: ${curseSetting('curseforge_fabric_requirements') ?: 'fabric-api'}")
+        logger.lifecycle("  Token file: ${curseTokenFile().isFile() ? curseTokenFile().name + ' present' : curseTokenFile().name + ' MISSING'}")
+        selected*.ver.unique().each { logger.lifecycle("\nChangelog for ${it}:\n${changelogFor(it)}") }
+    }
+}
+
+// Fails in a second, before the long build, if something needed to publish is missing.
+tasks.register('checkCurseForge') {
+    group = 'publishing'
+    description = 'Checks the project id, the token, the selected versions\' changelog sections and jars.'
+    doLast {
+        if (!curseSetting('curseforge_project_id')) throw new GradleException('Set curseforge_project_id in gradle.properties (the number on your CurseForge project page)')
+        if (!curseToken()) throw new GradleException("No CurseForge token: put it in ${curseTokenFile().name} (project root), alone on a line or as NAME=TOKEN")
+        checkSelection()
+        if (!forceUpload) {
+            def stale = cfTodoNow().findAll { newerRecorded('curseforge', it) }
+            if (stale) {
+                throw new GradleException("Refusing to upload older versions after newer ones on CurseForge (they would become the 'latest' file): " +
+                        stale.collect { "${describe(it)} (newer ${newerRecorded('curseforge', it)} is recorded)" }.join('; ') + '. Use -Pforce to override.')
+            }
+        }
+    }
+}
+tasks.named('buildAll') { mustRunAfter 'checkCurseForge' }
+
+tasks.register('publishCurseForge', TaskPublishCurseForge) {
+    group = 'publishing'
+    description = 'Uploads the selected versions (default: this branch\'s) to CurseForge unless already recorded. Builds first when needed.'
+    dependsOn 'checkCurseForge', 'buildForPublish'
+    onlyIf { !cfTodoNow().isEmpty() }
+
+    def projectId = curseSetting('curseforge_project_id')
+    apiToken = ''   // filled in just before the upload (doFirst below), so a normal configure never opens the token file
+    disableVersionDetection()   // the game versions below are explicit
+
+    def fabricRequirements = (curseSetting('curseforge_fabric_requirements') ?: 'fabric-api').split(',')*.trim().findAll { it }
+
+    doFirst {
+        apiToken = curseToken() ?: ''
+        cfTodoNow().each { e -> if (!e.jar.exists()) throw new GradleException("Missing ${e.jar.name}") }
+        cfTodoNow().each { e ->
+            def file = upload(projectId ?: '0', e.jar)
+            file.displayName = "${mod_name} ${e.ver} (${e.loaderName} ${e.mc})"
+            file.changelog = changelogFor(e.ver)
+            file.changelogType = 'markdown'
+            file.releaseType = releaseTypeFor('curseforge')
+            file.addModLoader(e.loaderName)
+            file.addGameVersion(e.mc)
+            def java = javaFor(e.mc)
+            if (java) file.addJavaVersion("Java ${java}")
+            file.addEnvironment('Client', 'Server')
+            if (e.loader == 'fabric') fabricRequirements.each { file.addRequirement(it) }
+        }
+
+        logger.lifecycle("Uploading to CurseForge project ${projectId}: ${cfTodoNow().collect { describe(it) }.join(', ')}")
+    }
+    doLast { ledgerAdd('curseforge', cfTodoNow()) }
+}
+
+// ---- Modrinth ------------------------------------------------------------------------------------------------------------------
+// Same jars and changelogs, uploaded with a plain HTTPS call to the Modrinth API (no plugin); the token is never printed. Needs:
+//   MAPI.env (or MRAPI.env)  in the project root (git-ignored, never committed): a Modrinth personal access token with the "Create versions"
+//                      scope (https://modrinth.com/settings/pats), alone on a line or as NAME=TOKEN
+//   modrinth_project_id in gradle.properties (the project's slug or ID from its Modrinth page).
+// Before uploading, the project's existing versions are fetched, and anything already there (same loader, Minecraft version and mod
+// version) is skipped.
+// The token file: modrinth_token_file if set, else MAPI.env, else MRAPI.env (either name works) in the project root.
+def modrinthTokenFile = {
+    def custom = findProperty('modrinth_token_file')
+    if (custom) return file(custom.toString())
+    def dir = layout.projectDirectory
+    def mapi = dir.file('MAPI.env').asFile
+    def mrapi = dir.file('MRAPI.env').asFile
+    (!mapi.isFile() && mrapi.isFile()) ? mrapi : mapi
+}
+def modrinthToken = {
+    def tokenFile = modrinthTokenFile()
+    if (tokenFile.isFile()) {
+        def values = [:]
+        def bare = null
+        tokenFile.eachLine('UTF-8') { raw ->
+            def line = raw.replace('﻿', '').trim()
+            if (!line || line.startsWith('#')) return
+            if (line.startsWith('export ')) line = line.substring(7).trim()
+            def eq = line.indexOf('=')
+            if (eq < 0) { bare = bare ?: line; return }
+            def value = line.substring(eq + 1).trim()
+            if (value.length() >= 2 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) {
+                value = value.substring(1, value.length() - 1)
+            }
+            values[line.substring(0, eq).trim().toUpperCase()] = value
+        }
+        def named = values.find { name, value -> value && (name.contains('TOKEN') || name.contains('KEY') || name.contains('MR') || name.contains('MODRINTH')) }
+        def token = named?.value ?: values.values().find { it } ?: bare
+        if (token) return token
+    }
+    curseSetting('modrinth_token', 'MODRINTH_TOKEN')
+}
+
+
+def modrinthTokenName = { modrinthTokenFile().name }
+def modrinthUserAgent = { "${jarPrefix}-gradle-publisher/${mod_version}".toString() }
+
+def modrinthExisting = {
+    def conn = (HttpURLConnection) URI.create("https://api.modrinth.com/v2/project/${curseSetting('modrinth_project_id')}/version").toURL().openConnection()
+    conn.setRequestProperty('User-Agent', modrinthUserAgent())
+    int status = conn.responseCode
+    if (status >= 300) throw new GradleException("Could not list the existing Modrinth versions (HTTP ${status}); check modrinth_project_id")
+    new JsonSlurper().parseText(conn.inputStream.getText('UTF-8')) as List
+}
+def modrinthHas = { List existing, Map e ->
+    def verPattern = Pattern.compile('(?<![\\d.])' + Pattern.quote(e.ver) + '(?!\\.?\\d)')
+    existing.any { v -> (v.loaders ?: []).contains(e.loader) && (v.game_versions ?: []).contains(e.mc) && verPattern.matcher(v.version_number ?: '').find() }
+}
+
+tasks.register('checkModrinth') {
+    group = 'publishing'
+    description = 'Checks the Modrinth project id, token file, the selected versions\' changelog sections and jars.'
+    doLast {
+        if (!curseSetting('modrinth_project_id')) throw new GradleException('Set modrinth_project_id in gradle.properties (the slug or ID from your Modrinth project page)')
+        if (!modrinthToken()) throw new GradleException("No Modrinth token: put it in ${modrinthTokenName()} (project root), alone on a line or as NAME=TOKEN")
+        checkSelection()
+    }
+}
+tasks.named('buildAll') { mustRunAfter 'checkModrinth' }
+
+tasks.register('previewModrinth') {
+    group = 'publishing'
+    description = 'Prints what publishModrinth would upload, asking Modrinth (without a token) which versions already exist.'
+    doLast {
+        logger.lifecycle("Modrinth project: ${curseSetting('modrinth_project_id') ?: '(modrinth_project_id is not set)'}")
+        def existing = null
+        try { existing = curseSetting('modrinth_project_id') ? modrinthExisting() : null } catch (Exception ex) { logger.lifecycle("  (could not ask Modrinth what exists: ${ex.message})") }
+        selected.each { e ->
+            def state = existing == null ? 'WILL UPLOAD (existing versions unknown)'
+                    : (!forceUpload && modrinthHas(existing, e) ? 'skip (already on Modrinth; -Pforce to upload anyway)' : 'WILL UPLOAD')
+            def jar = e.jar.exists() ? '' : (isCurrentBuild(e) ? ' [built by this run]' : ' [JAR MISSING]')
+            logger.lifecycle("  ${describe(e)}: ${e.jar.name}${jar} as ${e.ver}+${e.loader}-${e.mc} -> ${state}")
+        }
+        logger.lifecycle("  release type ${releaseTypeFor('modrinth')}, Fabric requires (project ids): ${curseSetting('modrinth_fabric_dependencies') ?: 'P7dR8mSH'}")
+        logger.lifecycle("  Token file: ${modrinthTokenName()} ${modrinthTokenFile().isFile() ? 'present' : 'MISSING'}")
+        selected*.ver.unique().each { logger.lifecycle("\nChangelog for ${it}:\n${changelogFor(it)}") }
+    }
+}
+
+tasks.register('publishModrinth') {
+    group = 'publishing'
+    description = 'Uploads the selected versions (default: this branch\'s) to Modrinth unless already there. Builds first when needed.'
+    dependsOn 'checkModrinth', 'buildForPublish'
+    doLast {
+        def projectId = curseSetting('modrinth_project_id')
+        def token = modrinthToken()
+        def fabricDeps = (curseSetting('modrinth_fabric_dependencies') ?: 'P7dR8mSH').split(',')*.trim().findAll { it }   // P7dR8mSH = Fabric API
+        def existing = forceUpload ? [] : modrinthExisting()
+        def todo = selected.findAll { forceUpload || !modrinthHas(existing, it) }
+        (selected - todo).each { logger.lifecycle("Skipping ${describe(it)}: already on Modrinth") }
+        if (todo.isEmpty()) { logger.lifecycle('Nothing to upload to Modrinth'); return }
+
+        todo.each { e ->
+            if (!e.jar.exists()) throw new GradleException("Missing ${e.jar.name}")
+            def data = [
+                    name          : "${mod_name} ${e.ver} (${e.loaderName} ${e.mc})".toString(),
+                    version_number: "${e.ver}+${e.loader}-${e.mc}".toString(),
+                    changelog     : changelogFor(e.ver),
+                    dependencies  : e.loader == 'fabric' ? fabricDeps.collect { [project_id: it, dependency_type: 'required'] } : [],
+                    game_versions : [e.mc],
+                    version_type  : releaseTypeFor('modrinth'),
+                    loaders       : [e.loader],
+                    featured      : false,
+                    project_id    : projectId,
+                    file_parts    : ['file'],
+                    primary_file  : 'file'
+            ]
+            def boundary = "----EasyFarms${UUID.randomUUID().toString().replace('-', '')}"
+            def body = new ByteArrayOutputStream()
+            def write = { String s -> body.write(s.getBytes('UTF-8')) }
+            write("--${boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\nContent-Type: application/json\r\n\r\n")
+            write(JsonOutput.toJson(data))
+            write("\r\n--${boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"${e.jar.name}\"\r\nContent-Type: application/java-archive\r\n\r\n")
+            body.write(e.jar.bytes)
+            write("\r\n--${boundary}--\r\n")
+
+            logger.lifecycle("Uploading ${e.jar.name} to Modrinth project ${projectId}...")
+            def conn = (HttpURLConnection) URI.create('https://api.modrinth.com/v2/version').toURL().openConnection()
+            conn.requestMethod = 'POST'
+            conn.doOutput = true
+            conn.setRequestProperty('Authorization', token)
+            conn.setRequestProperty('User-Agent', modrinthUserAgent())
+            conn.setRequestProperty('Content-Type', "multipart/form-data; boundary=${boundary}")
+            conn.setFixedLengthStreamingMode(body.size())
+            conn.outputStream.withCloseable { it.write(body.toByteArray()) }
+            int status = conn.responseCode
+            def text = ((status < 400 ? conn.inputStream : conn.errorStream)?.getText('UTF-8')) ?: ''
+            if (status >= 300) throw new GradleException("Modrinth rejected ${e.jar.name} (HTTP ${status}): ${text}")
+            logger.lifecycle("  Modrinth accepted ${describe(e)} (HTTP ${status})")
+        }
+    }
+}
+
+// ---- Status and bookkeeping ----------------------------------------------------------------------------------------------------
+tasks.register('publishStatus') {
+    group = 'publishing'
+    description = 'Shows, for the selected versions, whether each is already on CurseForge (published.json) and Modrinth (asked live). Uploads nothing.'
+    doLast {
+        def existing = null
+        def note = ''
+        try { existing = curseSetting('modrinth_project_id') ? modrinthExisting() : null; if (existing == null) note = 'modrinth_project_id not set' } catch (Exception ex) { note = ex.message }
+        logger.lifecycle("Selection: -Pmc=${wantedMc.join(',')} -Pver=${wantedVer.join(',')}")
+        selected.each { e ->
+            def cf = cfHas(e) ? 'uploaded' : 'MISSING'
+            def mr = existing == null ? 'unknown' : (modrinthHas(existing, e) ? 'uploaded' : 'MISSING')
+            logger.lifecycle(String.format('  %-9s %-8s %-7s  CurseForge: %-9s Modrinth: %s', e.mc, e.ver, e.loaderName, cf, mr))
+        }
+        if (selected.isEmpty()) logger.lifecycle('  (no jars match the selection)')
+        logger.lifecycle(cfLive() != null ? 'CurseForge status is live (core API).' : 'CurseForge status comes from published.json: add a read key in CFREAD.env for the live listing (see build.gradle).')
+        if (note) logger.lifecycle("Modrinth could not be checked: ${note}")
+    }
+}
+
+tasks.register('markPublished') {
+    group = 'publishing'
+    description = 'Records the selected versions as already uploaded to CurseForge: -Psite=curseforge (Modrinth is checked live, so it needs no record).'
+    doLast {
+        def site = findProperty('site')?.toString()
+        if (site != 'curseforge') throw new GradleException('Pass -Psite=curseforge (Modrinth is checked live and needs no record), plus -Pmc= and -Pver= to pick versions')
+        if (selected.isEmpty()) throw new GradleException('No versions match the selection')
+        ledgerAdd(site, selected)
+        logger.lifecycle("Recorded as uploaded to CurseForge: ${selected.collect { describe(it) }.join(', ')}")
+    }
+}
+
+// ---- Both sites ----------------------------------------------------------------------------------------------------------------
+tasks.register('checkAll') {
+    group = 'publishing'
+    description = 'Runs checkCurseForge and checkModrinth.'
+    dependsOn 'checkCurseForge', 'checkModrinth'
+}
+
+tasks.register('previewAll') {
+    group = 'publishing'
+    description = 'Runs previewCurseForge and previewModrinth (uploads nothing).'
+    dependsOn 'previewCurseForge', 'previewModrinth'
+}
+tasks.named('previewModrinth') { mustRunAfter 'previewCurseForge' }
+
+tasks.register('publishAll') {
+    group = 'publishing'
+    description = 'Checks both sites, builds once if needed, then publishes to CurseForge and Modrinth (skipping what is already there).'
+    dependsOn 'checkAll', 'publishCurseForge', 'publishModrinth'
+}
+// In publishAll, nothing is built or uploaded until both checks have passed, and CurseForge goes before Modrinth.
+['buildAll', 'publishCurseForge', 'publishModrinth'].each { tasks.named(it) { mustRunAfter 'checkAll' } }
+tasks.named('publishModrinth') { mustRunAfter 'publishCurseForge' }
