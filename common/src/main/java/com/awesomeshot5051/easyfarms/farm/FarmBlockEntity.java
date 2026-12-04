@@ -44,7 +44,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The block entity behind all three farms. It holds two input slots, the tool slot, four outputs and the upgrade cards,
+ * The block entity behind all four farms (resource, plant, mob and liquid). It holds three input slots, the tool slot, four outputs and the upgrade cards,
  * finds the machine recipe that matches the inputs + tool, and runs it.
  */
 public class FarmBlockEntity extends BlockEntity {
@@ -67,7 +67,9 @@ public class FarmBlockEntity extends BlockEntity {
 
         @Override
         protected void onContentsChanged(int slot) {
-            operatingTicks = 0;   // a different tool starts its own lifetime
+            // a different tool starts its own lifetime; a toolless recipe's countdown belongs to its inputs, so
+            // swapping the tool must not restart it
+            if (recipe == null || !recipe.value().toolless()) operatingTicks = 0;
             toolWear = 0;
             contentsChanged();
         }
@@ -257,6 +259,8 @@ public class FarmBlockEntity extends BlockEntity {
     private DyeColor color = DyeColor.WHITE;
     /** Set while a Silk Touch break is in progress: the contents travel with the item instead of dropping. */
     private boolean keepContents;
+    /** Game time keepContents was set: the flag only counts for the break it was set for (a cancelled break must not leave it armed). */
+    private long keepContentsAt;
     /** Energy (ME) stored by the Powered card's buffer. */
     private long energy;
     /** Experience points waiting to be collected (Experience card, smelting Resource Farms). */
@@ -279,6 +283,9 @@ public class FarmBlockEntity extends BlockEntity {
     private net.minecraft.resources.Identifier fluidId;
     private int fluidAmount;
     private long timer;
+    /** Lifetime statistics, shown by Jade / The One Probe: finished cycles and the items they made. */
+    private long cyclesDone;
+    private long itemsMade;
     /** Ticks the recipe has really been running since its inputs were last used up. */
     private long operatingTicks;
 
@@ -466,6 +473,16 @@ public class FarmBlockEntity extends BlockEntity {
 
     public long getTimer() {
         return timer;
+    }
+
+    /** Why a farm with a recipe is not working right now: 0 nothing, 1 wrong environment, 2 paused (redstone or energy), 3 outputs full, 4 missing fluid. */
+    public int blockReason() {
+        if (recipe == null) return 0;
+        if (!environmentOk()) return 1;
+        if (isPaused()) return 2;
+        if (!hasOutputRoom()) return 3;
+        if (!fluidInputOk()) return 4;
+        return 0;
     }
 
     public boolean isRunning() {
@@ -796,7 +813,9 @@ public class FarmBlockEntity extends BlockEntity {
     private int enchantLevel(ResourceKey<Enchantment> key) {
         if (level == null) return 0;
         Holder<Enchantment> holder = level.registryAccess().getOrThrow(key);
-        return EnchantmentHelper.getItemEnchantmentLevel(holder, getTool());
+        int level = EnchantmentHelper.getItemEnchantmentLevel(holder, getTool());
+        for (UpgradeEffect e : effects()) level += e.bonusEnchantLevel(key.identifier());
+        return level;
     }
 
     // ---- recipe & cycle ----
@@ -804,6 +823,7 @@ public class FarmBlockEntity extends BlockEntity {
     private void contentsChanged() {
         recipeDirty = true;
         effectCache = null;
+        cycleCacheAt = -1;
         syncVariantSourcesIfChanged();
         setChanged();
         updateFloor();
@@ -833,6 +853,7 @@ public class FarmBlockEntity extends BlockEntity {
         RecipeHolder<FarmRecipe> next = found.orElse(null);
         boolean changed = (recipe == null) != (next == null) || (recipe != null && next != null && !recipe.id().equals(next.id()));
         recipe = next;
+        cycleCacheAt = -1;
         discoverSecrets(server);
         if (changed) {
             timer = 0;
@@ -854,8 +875,22 @@ public class FarmBlockEntity extends BlockEntity {
         }
     }
 
-    /** Ticks per cycle for the active recipe. */
+    /** The last computed cycleTicks and the game time it was computed at: it is recomputed once a second or when the contents change. */
+    private double cycleCache;
+    private long cycleCacheAt = -1;
+
+    /** Ticks per cycle for the active recipe. It scans tiers, enchantments and effects, so the result is cached for a second. */
     public double cycleTicks() {
+        if (level == null) return computeCycleTicks();
+        long now = level.getGameTime();
+        if (cycleCacheAt < 0 || now - cycleCacheAt >= 20 || now < cycleCacheAt) {
+            cycleCache = computeCycleTicks();
+            cycleCacheAt = now;
+        }
+        return cycleCache;
+    }
+
+    private double computeCycleTicks() {
         if (recipe == null) return 1;
         FarmRecipe r = recipe.value();
         double ticks = r.baseTicks() * Config.effectiveTimeMultiplier();
@@ -876,14 +911,11 @@ public class FarmBlockEntity extends BlockEntity {
     private double breakTicks(FarmRecipe r, FarmTier tier) {
         boolean digging = r.tool().map(t -> t.equals(ItemTags.PICKAXES) || t.equals(ItemTags.SHOVELS)).orElse(false);
         boolean sword = r.tool().map(t -> t.equals(ItemTags.SWORDS)).orElse(false);
-        int unit = enchantLevel(sword ? Enchantments.SHARPNESS : Enchantments.EFFICIENCY) > 0 ? 10 : 20;
+        // Efficiency / Sharpness halve the work time (divide by 2); a card like Eco scales that multiplier (x2 at 0.5 becomes x1: no effect)
+        double unit = enchantLevel(sword ? Enchantments.SHARPNESS : Enchantments.EFFICIENCY) > 0 ? 20 / scaleSpeedup(2, speedupScale()) : 20;
         return unit * (digging ? tier.breakMultiplier() : tier.weaponBreakMultiplier());
     }
 
-    /**
-     * How long the mob or plant is visible at the end of a cycle: the old mob and plant farms showed it for exactly
-     * the work time, which depends on the tool tier. Toolless recipes use the recipe's visual_ticks.
-     */
     /**
      * Lure on the tool shortens a fishing recipe (one that pulls from a loot table) as it shortens a vanilla bite: the average wait
      * is 17.5 s (350 ticks) and each level takes 5 s (100 ticks) off, never below 1 s. Lure I is 71 %, II 43 %, III 14 % of the time.
@@ -893,7 +925,22 @@ public class FarmBlockEntity extends BlockEntity {
         for (DropEntry d : r.drops()) fishing |= d.lootTable().isPresent();
         if (!fishing) return 1;
         int lure = enchantLevel(Enchantments.LURE);
-        return lure <= 0 ? 1 : Math.max(20.0, 350.0 - 100.0 * lure) / 350.0;
+        if (lure <= 0) return 1;
+        double factor = Math.max(20.0, 350.0 - 100.0 * lure) / 350.0;
+        return 1.0 / scaleSpeedup(1.0 / factor, speedupScale());
+    }
+
+    /** How strongly the farm's speed-ups work (1 = fully; the Eco card makes it 0.5). */
+    public double speedupScale() {
+        double scale = 1;
+        for (UpgradeEffect e : effects()) scale *= e.speedupScale();
+        return scale;
+    }
+
+    /** A speed-up that divides time by {@code divisor}, scaled by {@code scale}: 8 at 0.5 becomes 4. A speed-up cannot drop below 1 (no effect). */
+    public static double scaleSpeedup(double divisor, double scale) {
+        if (divisor <= 1 || scale >= 1) return divisor;
+        return Math.max(1, divisor * scale);
     }
 
     public double visualWindow() {
@@ -1381,6 +1428,8 @@ public class FarmBlockEntity extends BlockEntity {
             }
         }
         boolean voidOverflow = anyEffect(UpgradeEffect::voidsOverflow);
+        cyclesDone++;
+        for (ItemStack drop : drops) itemsMade += drop.getCount();
         for (ItemStack drop : drops) {
             ItemStack rest = outputs.insertItem(drop, false);
             if (!rest.isEmpty() && !voidOverflow) Containers.dropItemStack(server, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, rest);
@@ -1476,6 +1525,16 @@ public class FarmBlockEntity extends BlockEntity {
         return recipe != null && !recipe.value().toolless();
     }
 
+    /** Finished cycles since the farm was placed. */
+    public long cyclesDone() {
+        return cyclesDone;
+    }
+
+    /** Items the farm has made since it was placed (before the output filter and the Void card). */
+    public long itemsMade() {
+        return itemsMade;
+    }
+
     /** Ticks until the tool (or, for a toolless recipe, the inputs) is used up. */
     public long lifetimeLeftTicks() {
         long life = inputLifetimeTicks();
@@ -1516,10 +1575,12 @@ public class FarmBlockEntity extends BlockEntity {
 
     public void setKeepContents(boolean keep) {
         this.keepContents = keep;
+        this.keepContentsAt = level == null ? 0 : level.getGameTime();
     }
 
     public void dropContents() {
-        if (level == null || keepContents) return;
+        if (level == null) return;
+        if (keepContents && level.getGameTime() - keepContentsAt <= 2) return;
         for (ItemStackHandler handler : List.of(inputs, toolSlot, outputs, upgrades, press, catalysts)) {
             for (int i = 0; i < handler.getSlots(); i++) {
                 Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), handler.getStackInSlot(i));
@@ -1548,6 +1609,8 @@ public class FarmBlockEntity extends BlockEntity {
         }
         tag.putLong("Timer", timer);
         tag.putLong("OperatingTicks", operatingTicks);
+        tag.putLong("CyclesDone", cyclesDone);
+        tag.putLong("ItemsMade", itemsMade);
         tag.putString("Color", color.getName());
         // What the client renderer needs (harmless extra data when saving to disk).
         if (recipe != null) {
@@ -1559,7 +1622,8 @@ public class FarmBlockEntity extends BlockEntity {
             visual.result().ifPresent(id -> tag.putString("VisualResult", id.toString()));
             tag.putDouble("CycleTicks", cycleTicks());
             tag.putInt("VisualTicks", (int) Math.round(visualWindow()));
-            tag.store("VariantSources", net.minecraft.resources.Identifier.CODEC.listOf(), variantSources());
+            // only a farm with a variant card has a picker: skip the variant scan (it walks item tags) for every other farm
+            tag.store("VariantSources", net.minecraft.resources.Identifier.CODEC.listOf(), hasVariantCard() ? variantSources() : List.of());
         }
     }
 
@@ -1597,6 +1661,8 @@ public class FarmBlockEntity extends BlockEntity {
         if (fluidId == null) fluidAmount = 0;
         timer = tag.getLongOr("Timer", 0);
         operatingTicks = tag.getLongOr("OperatingTicks", 0);
+        cyclesDone = tag.getLongOr("CyclesDone", 0);
+        itemsMade = tag.getLongOr("ItemsMade", 0);
         color = DyeColor.byName(tag.getStringOr("Color", "white"), DyeColor.WHITE);
         clientVariantSources = tag.read("VariantSources", net.minecraft.resources.Identifier.CODEC.listOf()).orElse(List.of());
         var visualType = tag.getString("VisualType");

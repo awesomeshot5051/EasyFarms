@@ -8,6 +8,11 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber(modid = EasyFarms.MODID)
 public class NeoForgeGameEvents {
+    @SubscribeEvent
+    public static void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        com.awesomeshot5051.easyfarms.command.FarmCommands.register(event.getDispatcher());
+    }
+
     /** Cards and dyes work on a farm while sneaking. */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {

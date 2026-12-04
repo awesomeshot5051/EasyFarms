@@ -1,0 +1,15 @@
+{
+  "name": "Status and Statistics",
+  "category": "easy_farms:basics",
+  "icon": "minecraft:clock",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Hover the progress bar in a farm's screen to see what it is doing. If the farm has a recipe but is not working, the tooltip says why: $(item)wrong environment$(), $(item)paused$() (no redstone signal with a Redstone Upgrade, or not enough energy), $(item)output slots full$(), or the $(item)fluid$() the recipe needs is missing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Jade and The One Probe show the same reasons, and how many items the farm has made in how many cycles since it was placed."
+    }
+  ]
+}

@@ -3,6 +3,51 @@
 This is the changelog for the `26.1.2` branch (Minecraft 26.1.2, NeoForge 26.1.2.126), written from the commit history.
 Versions are listed newest first, each with its commit and date.
 
+
+## 4.0.0
+
+### New
+- **Plant Farms accept dirt or grass.** Every recipe that needed a grass block now takes a grass block or dirt, so you no longer need
+  Silk Touch just to start a plant farm. The hoe recipe also takes dirt or grass and any hoe (`#minecraft:hoes`).
+- **Four new upgrade cards** (plain datapack cards, no new code needed to add more like them):
+  **Lucky** (+1 Fortune per card, up to 5), **Plunder** (+1 Looting per card on mob farms, up to 3), **Yield** (+50% items per cycle) and
+  **Eco** (cycles take twice as long, tools and inputs last four times as long, and speed cards and Efficiency/Sharpness/Lure work at half
+  their multiplier). They use the new `easy_farms:enchant_bonus` effect, which any datapack card can
+  use to give a farm extra levels of any enchantment. A new `easy_farms:speedup_scale` effect scales the multiplier of speed-ups.
+- **Status and statistics.** The progress tooltip, Jade and The One Probe say why a farm is stopped (wrong environment, paused, outputs full,
+  fluid missing) and how many items it has made in how many cycles.
+- **Commands** (permission level 2): `/easyfarms validate` lists datapack content that cannot work (missing items, empty tool tags,
+  duplicate recipes, ...), and `/easyfarms dump tiers|cards|recipes [kind]` lists what is loaded. The same validation is logged after
+  every datapack reload.
+- **Settings screen:** it now scrolls (mouse wheel or drag the bar), so no option falls off the screen.
+- **Fabric:** a Mod Menu entry opens the settings screen (Configured is no longer needed for that).
+- **Recipe viewers:** the hoe crafting recipe now shows in JEI.
+- **Guide:** new entries for status and statistics, commands, the Lucky/Plunder/Yield/Eco cards, side modes, network importers,
+  variants (Chisel), tool abilities and fluid containers.
+- **Translations:** German, Spanish and French now cover every string.
+
+### Fixes
+- **Item duplication:** the Crafting card and Convert Drops catalysts took at most one normal stack per slot, so with Capacity cards
+  a craft was credited but too few ingredients were removed. They now take the full amount.
+- **Input lifetime exploit:** swapping the tool no longer restarts the input countdown of a toolless recipe.
+- **Progress bar and fluid tank** no longer wrap or cap with very long cycles or large tank capacities (menu data is 16-bit).
+- **Silk Touch pickup flag** can no longer stay armed after a cancelled break and swallow the contents of a later break.
+- **Upgrade `when_drops` scopes** now also match a drop's Silk Touch, smelted and Fire Aspect forms.
+- **Chunk Loader** drops saved positions whose farm no longer exists, so they cannot keep a chunk loaded forever.
+- Datapack validation: `divisor`, `chance`, `base_ticks`, `visual_ticks` and Convert Drops output `count` are range-checked.
+
+### Performance
+- A farm's cycle length is cached for a second instead of being recomputed several times every tick.
+- The loot-table preview for recipe viewers is rolled once per datapack reload instead of once for every joining player.
+- Crafting-grid recipes are listed once per datapack reload instead of on every craft attempt.
+- A farm without a variant card no longer scans item tags every time it saves.
+
+### Build and housekeeping
+- `./gradlew publishAll`, `publishCurseForge`, `publishModrinth`, `publishStatus`, `previewAll` and the per-version `publish_<mc>_<version>`
+  tasks are now on this branch too. The Modrinth token file may be named `MAPI.env` or `MRAPI.env`.
+- `.gitignore` now ignores `*.env` and `run_data/`.
+- Removed the unused legacy `data/easy_farms/farms/*.json` files and fixed outdated comments.
+
 ## 3.2.0
 
 ### Chisel card and variant picker

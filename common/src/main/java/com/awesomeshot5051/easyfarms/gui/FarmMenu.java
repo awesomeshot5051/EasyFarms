@@ -78,8 +78,10 @@ public class FarmMenu extends AbstractContainerMenu {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> (int) farm.getTimer();
-                    case 1 -> (int) Math.ceil(farm.cycleTicks());
+                    // vanilla syncs each data slot as a 16-bit value: scale the progress pair together so the bar's ratio
+                    // survives long cycles (the screen only uses progress / cycle)
+                    case 0 -> (int) (farm.getTimer() / progressScale(farm));
+                    case 1 -> (int) (Math.ceil(farm.cycleTicks()) / progressScale(farm));
                     case 2 -> (int) (farm.lifetimeLeftTicks() / 24000L);
                     case 3 -> farm.hasInfiniteInputs() ? 1 : 0;
                     case 4 -> farm.isRunning() ? 1 : 0;
@@ -89,13 +91,16 @@ public class FarmMenu extends AbstractContainerMenu {
                     case 9 -> (int) ((farm.energyStored() >> 16) & 0xFFFF);
                     case 10 -> (int) (farm.energyCapacity() & 0xFFFF);
                     case 11 -> (int) ((farm.energyCapacity() >> 16) & 0xFFFF);
-                    case 12 -> Math.min(32767, farm.fluidAmount());
-                    case 13 -> Math.min(32767, farm.fluidCapacity());
+                    case 12 -> farm.fluidAmount() & 0xFFFF;
+                    case 13 -> farm.fluidCapacity() & 0xFFFF;
                     case 14 -> farm.fluidId() == null ? -1 : net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(
                             net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(farm.fluidId()));
                     case 15 -> (farm.hasFilterCard() ? 1 : 0) | (farm.hasExportCard() ? 2 : 0) | (farm.showsXp() ? 4 : 0) | (farm.hasCraftingCard() ? 8 : 0) | (farm.hasVariantCard() ? 16 : 0);
                     case 16 -> farm.packedSideModes();
                     case 17 -> Math.min(32767, farm.xp());
+                    case 18 -> (farm.fluidAmount() >> 16) & 0xFFFF;
+                    case 19 -> (farm.fluidCapacity() >> 16) & 0xFFFF;
+                    case 20 -> farm.blockReason();
                     default -> farm.environmentOk() ? 1 : 0;
                 };
             }
@@ -106,9 +111,9 @@ public class FarmMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 18;
+                return 21;
             }
-        } : new SimpleContainerData(18);
+        } : new SimpleContainerData(21);
         addDataSlots(data);
     }
 
@@ -147,11 +152,11 @@ public class FarmMenu extends AbstractContainerMenu {
     }
 
     public int fluidAmount() {
-        return data.get(12);
+        return (data.get(12) & 0xFFFF) | ((data.get(18) & 0xFFFF) << 16);
     }
 
     public int fluidCapacity() {
-        return Math.max(1, data.get(13));
+        return Math.max(1, (data.get(13) & 0xFFFF) | ((data.get(19) & 0xFFFF) << 16));
     }
 
     /** The fluid in the tank (a game fluid or a virtual one such as honey), or null when empty. Read from the farm's client copy. */
@@ -163,6 +168,16 @@ public class FarmMenu extends AbstractContainerMenu {
     public net.minecraft.world.level.material.Fluid fluid() {
         int id = data.get(14);
         return id < 0 ? null : net.minecraft.core.registries.BuiltInRegistries.FLUID.byId(id);
+    }
+
+    /** How much to divide the cycle and its progress by so both fit the 16 bits a menu data slot syncs. */
+    private static int progressScale(FarmBlockEntity farm) {
+        return Math.max(1, (int) Math.ceil(Math.ceil(farm.cycleTicks()) / 32767.0));
+    }
+
+    /** Why the farm is stopped (see {@link FarmBlockEntity#blockReason()}); 0 when it is working or idle. */
+    public int blockReason() {
+        return data.get(20);
     }
 
     public int progress() {
@@ -294,7 +309,7 @@ public class FarmMenu extends AbstractContainerMenu {
         if (index < firstPlayer) {
             if (!moveItemStackTo(stack, firstPlayer, slots.size(), true)) return ItemStack.EMPTY;
         } else {
-            // Try the tool slot first (it only accepts tier tools), then the two inputs.
+            // Try the tool slot first (it only accepts tier tools), then the inputs.
             if (!moveItemStackTo(stack, TOOL_SLOT, TOOL_SLOT + 1, false) && !moveItemStackTo(stack, 0, FarmBlockEntity.INPUTS, false)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);

@@ -200,6 +200,9 @@ public class EasyFarmsJeiPlugin implements IModPlugin {
             registration.addRecipes(TYPES.get(kind), recipes);
         }
         registerCardRecipes(registration, level);
+        // the hoe + dirt/grass crafting recipe is a custom recipe, which JEI cannot lay out by itself: show a lookalike
+        registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, List.of(new RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, EasyFarms.id("hoe_till_display")), com.awesomeshot5051.easyfarms.recipe.HoeTillRecipe.displayRecipe())));
     }
 
     /**

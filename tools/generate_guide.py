@@ -305,8 +305,17 @@ def build_basics():
         "Without it, the contents spill on the ground.",
     ]))
     entry("basics", "hoe_and_grass", "Hoe and Grass", "minecraft:farmland", prose([
-        "Craft a $(item)hoe$() with a $(item)grass block$() to get farmland. The hoe loses 1 durability.",
+        "Craft a $(item)hoe$() with a $(item)dirt block$() (or a grass block) to get farmland. The hoe loses 1 durability.",
         "Farmland is what the Plant Farm shows for crops that need it.",
+    ]))
+    entry("basics", "status_and_stats", "Status and Statistics", "minecraft:clock", prose([
+        "Hover the progress bar in a farm's screen to see what it is doing. If the farm has a recipe but is not working, the tooltip says why: $(item)wrong environment$(), $(item)paused$() (no redstone signal with a Redstone Upgrade, or not enough energy), $(item)output slots full$(), or the $(item)fluid$() the recipe needs is missing.",
+        "Jade and The One Probe show the same reasons, and how many items the farm has made in how many cycles since it was placed.",
+    ]))
+    entry("basics", "commands", "Commands", "minecraft:command_block", prose([
+        "For server owners and pack authors (permission level 2):",
+        "$(thing)/easyfarms validate$(): lists datapack content that cannot work, such as drops that are not items, empty tool tags, recipes with no output and duplicate recipes. The same list is written to the log after every datapack reload.",
+        "$(thing)/easyfarms dump tiers$(), $(thing)cards$() and $(thing)recipes [kind]$(): list what the loaded datapacks define.",
     ]))
     entry("basics", "config", "Configuration", "minecraft:comparator", prose([
         "Config file: $(item)config/easy_farms-common.toml$()",
@@ -411,6 +420,36 @@ def build_cards():
         text_page("$(thing)Pressing$(): gold ore farms make logic processor prints, diamond ore farms engineering processor prints and the silicon farm silicon prints, but only with the matching $(item)press$() in the farm's $(item)press slot$().$(br2)The press slot is the last slot on the Resource Farm's Upgrades screen. The press is not consumed."),
         recipe_pages(f"{NS}:inscriber_upgrade"),
     ], flag="mod:ae2")
+    entry("cards", "extra_cards", "Lucky, Plunder, Yield and Eco", f"{NS}:upgrade_card", prose([
+        "Four cards that are plain datapack data (the blank $(item)Upgrade Card$() with a name).",
+        "$(thing)Lucky$(): Resource and Plant farms work as if the tool had Fortune on top of its own enchantments: +1 per card, up to 5 cards.",
+        "$(thing)Plunder$(): Mob farms work as if the sword had Looting on top of its own enchantments: +1 per card, up to 3 cards.",
+        "$(thing)Yield$(): every cycle makes half as many items again; a fraction is a chance for one more.",
+        "$(thing)Eco$(): cycles take twice as long, but the tool and the inputs last four times as long. Speed cards and the Efficiency, Sharpness and Lure enchantments work at half their multiplier (a x8 Speed card becomes x4; Efficiency's x2 becomes x1, so it does nothing).",
+        "Each is crafted with a ring of eight items around one centre item; hover the card in a recipe viewer to see it.",
+    ]))
+    entry("cards", "side_modes", "Side Modes", f"{NS}:auto_export_upgrade", prose([
+        "With the $(item)Auto-Export Upgrade$(), the farm screen gets a side panel: each face of the farm can be set to $(item)input$(), $(item)output$() or $(item)off$().",
+        "Output faces push the farm's items into the inventory next to them. Input faces accept items from hoppers and pipes. The back face still only feeds the catalyst slots.",
+        "The Memory Card copies the side modes along with the other settings.",
+    ]))
+    entry("cards", "network_importers", "Network Importers", f"{NS}:upgrade_card", prose([
+        "Importer cards store a farm's output straight into a storage network instead of the farm's own slots: $(item)Applied Energistics 2$(), $(item)Refined Storage$() and $(item)DimStorage$().",
+        "The cards come with datapacks for those mods (the AE2 card is built in). Touch the farm to a cable of the network, or link the card like a wireless terminal, or set its frequency for DimStorage.",
+        "The card tooltip tells you where it is linked; sneak-use it in the air to unlink.",
+    ]))
+    entry("cards", "variants", "Variants (Chisel)", f"{NS}:upgrade_card", prose([
+        "A card with the $(thing)variant_select$() effect, such as the Chisel card, adds an arrow to the farm screen that opens a $(item)Variants$() pop-out.",
+        "Pick any variant of the block the farm makes and the farm outputs that variant instead. Groups of interchangeable blocks are item tags under $(item)variants/$(), so any datapack can add more.",
+    ]))
+    entry("cards", "tool_abilities", "Tool Abilities", "minecraft:diamond_pickaxe", prose([
+        "A tool can give the farm effects by itself, as if cards were installed: a datapack lists the data components that mark such a tool, and the effects it gives.",
+        "This is how a mod's tool upgrades (a smelting upgrade on a pickaxe, for example) work in a farm with no code. Recipe viewers show those recipes with the upgraded tool.",
+    ]))
+    entry("cards", "fluid_containers", "Fluid Containers", "minecraft:bucket", prose([
+        "The $(item)Liquid Farm$() fills its tank each cycle. Right-click it with an empty bottle or bucket to take fluid out; the containers it knows (water, honey, milk...) are datapack data.",
+        "Hoppers and pipes can also drain the tank. Capacity cards double the tank for each card installed.",
+    ]))
     entry("cards", "restrictions", "Card Restrictions", "minecraft:barrier", prose([
         "Some cards cannot be combined, or need something else first. The game explains this with tooltips.",
         "$(thing)Exclusive$(): a card can refuse to share a farm with another card or with a tool enchantment (for example Silk Touch).",

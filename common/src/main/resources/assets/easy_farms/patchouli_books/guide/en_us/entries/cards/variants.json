@@ -1,0 +1,11 @@
+{
+  "name": "Variants (Chisel)",
+  "category": "easy_farms:cards",
+  "icon": "easy_farms:upgrade_card",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A card with the $(thing)variant_select$() effect, such as the Chisel card, adds an arrow to the farm screen that opens a $(item)Variants$() pop-out.$(br2)Pick any variant of the block the farm makes and the farm outputs that variant instead. Groups of interchangeable blocks are item tags under $(item)variants/$(), so any datapack can add more."
+    }
+  ]
+}

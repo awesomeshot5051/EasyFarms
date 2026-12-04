@@ -152,6 +152,19 @@ public interface UpgradeEffect {
         return 0;
     }
 
+    /**
+     * Scales every speed-up the farm gets from cards and enchantments (Speed card, Efficiency, Sharpness, Lure): 1 = as normal, 0.5 = their
+     * multiplier is halved (x8 becomes x4). Slowing effects, the tool's tier and the base time are not scaled.
+     */
+    default double speedupScale() {
+        return 1.0;
+    }
+
+    /** Levels this effect adds to an enchantment on the farm's tool, as if the tool had it (Fortune, Looting...). */
+    default int bonusEnchantLevel(net.minecraft.resources.Identifier enchantment) {
+        return 0;
+    }
+
     /** Server side: change the drops of a finished cycle before they go into the output slots. */
     default void modifyDrops(FarmBlockEntity farm, ServerLevel level, FarmRecipe recipe, List<ItemStack> drops) {
     }

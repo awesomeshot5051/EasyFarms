@@ -1,0 +1,15 @@
+{
+  "name": "Network Importers",
+  "category": "easy_farms:cards",
+  "icon": "easy_farms:upgrade_card",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Importer cards store a farm's output straight into a storage network instead of the farm's own slots: $(item)Applied Energistics 2$(), $(item)Refined Storage$() and $(item)DimStorage$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The cards come with datapacks for those mods (the AE2 card is built in). Touch the farm to a cable of the network, or link the card like a wireless terminal, or set its frequency for DimStorage.$(br2)The card tooltip tells you where it is linked; sneak-use it in the air to unlink."
+    }
+  ]
+}
