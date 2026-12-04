@@ -10,7 +10,7 @@ plugins {
 
 // Root project: one entry point for building everything.
 //
-//   ./gradlew buildAll   builds the NeoForge and Fabric jars and copies them to dist/
+//   ./gradlew buildAll   builds the NeoForge and Fabric jars and copies them to dist/<minecraft version>/
 //   ./gradlew build      same builds, without the copy (also runs checks)
 //   ./gradlew cleanAll   removes build output and dist/
 //
@@ -33,15 +33,16 @@ def releaseTasks = [':neoforge:jar', ':fabric:remapJar']
 
 tasks.register('buildAll') {
     group = 'build'
-    description = 'Builds the NeoForge and Fabric jars and copies them to dist/.'
+    description = 'Builds the NeoForge and Fabric jars and copies them to dist/<minecraft version>/.'
     dependsOn releaseTasks
     doLast {
+        // dist/<minecraft version>/<jar>: one folder per Minecraft version
         copy {
             from releaseTasks.collect {tasks.getByPath(it).archiveFile
                  }
-            into layout.projectDirectory.dir('dist')
+            into layout.projectDirectory.dir("dist/${minecraft_version}")
         }
-        logger.lifecycle("Jars copied to ${file('dist')}")
+        logger.lifecycle("Jars copied to ${file("dist/${minecraft_version}")}")
     }
 }
 
@@ -135,11 +136,13 @@ def addEntry = { String loader, String mc, String ver ->
     def key = "${loader}|${mc}|${ver}".toString()
     if (selected.any { it.key == key }) return
     selected << [key: key, loader: loader, loaderName: curseLoaders[loader], mc: mc, ver: ver,
-                 jar: layout.projectDirectory.file("dist/${jarPrefix}-${loader}-${mc}-${ver}.jar").asFile]
+                 jar: layout.projectDirectory.file("dist/${mc}/${jarPrefix}-${loader}-${mc}-${ver}.jar").asFile]
 }
 def jarPattern = Pattern.compile('^' + Pattern.quote(jarPrefix) + '-(neoforge|fabric)-([^-]+)-([^-]+)\\.jar$')
 def distDir = layout.projectDirectory.dir('dist').asFile
-(distDir.isDirectory() ? distDir.listFiles().toList() : []).each { f ->
+// Every jar under dist/ (the normal layout is dist/<minecraft version>/<jar>; a jar left directly in dist/ is found too).
+def distJars = { distDir.isDirectory() ? fileTree(distDir).files.findAll { it.name.endsWith('.jar') }.sort { it.name } : [] }
+distJars().each { f ->
     def m = jarPattern.matcher(f.name)
     if (m.matches() && matchesWanted(m.group(2), m.group(3))) addEntry(m.group(1), m.group(2), m.group(3))
 }
@@ -150,7 +153,7 @@ def needsBuild = matchesWanted(minecraft_version.toString(), mod_version.toStrin
 // One task per version found in dist/ (plus this branch's own), in the Gradle window under "publish versions": double-click to push that
 // version, both loaders, to both sites, skipping what is already there. Re-sync Gradle after new jars appear in dist/.
 def knownVersions = new TreeSet()
-(distDir.isDirectory() ? distDir.listFiles().toList() : []).each { f ->
+distJars().each { f ->
     def m = jarPattern.matcher(f.name)
     if (m.matches()) knownVersions << [m.group(2), m.group(3)].join('_')
 }
@@ -236,7 +239,7 @@ def cfHas = { Map e ->   // already on CurseForge? the real listing when there i
 
 // Guard: CurseForge treats the most recently uploaded file for a Minecraft version as the latest, so uploading an OLDER mod version after a
 // newer one is there would make the old one the download players get. Compared per Minecraft version; -Pforce overrides.
-def versionParts = { String v -> v.tokenize('.').collect { (it =~ /\d+/).find()?.toInteger() ?: 0 } }
+def versionParts = { String v -> v.tokenize('.').collect { def m = (it =~ /\d+/); m.find() ? m.group().toInteger() : 0 } }
 def isOlder = { String a, String b ->   // is version a older than b?
     def x = versionParts(a), y = versionParts(b)
     for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
@@ -274,12 +277,12 @@ def releaseTypeFor = { String site -> curseSetting("${site}_release_type") ?: cu
 
 def checkSelection = {
     if (selected.isEmpty()) {
-        def have = (distDir.isDirectory() ? distDir.list().findAll { it.endsWith('.jar') }.sort() : [])
+        def have = distJars().collect { distDir.toPath().relativize(it.toPath()).toString() }
         throw new GradleException("No jars match -Pmc=${wantedMc.join(',')} -Pver=${wantedVer.join(',')}. Found in dist/:\n  ${have.join('\n  ') ?: '(nothing)'}")
     }
     selected*.ver.unique().each { changelogFor(it) }
     selected.each { e ->
-        if (!isCurrentBuild(e) && !e.jar.exists()) throw new GradleException("Missing ${e.jar.name} in dist/")
+        if (!isCurrentBuild(e) && !e.jar.exists()) throw new GradleException("Missing dist/${e.mc}/${e.jar.name}")
     }
 }
 
