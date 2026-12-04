@@ -41,7 +41,7 @@ public final class EasyFarms {
         return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 
-    /** The three farm blocks, one per kind. */
+    /** The farm blocks, one per kind. */
     public static final Map<FarmKind, Supplier<FarmBlock>> FARM_BLOCKS = new EnumMap<>(FarmKind.class);
 
     static {

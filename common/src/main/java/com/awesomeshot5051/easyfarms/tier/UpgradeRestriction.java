@@ -38,13 +38,21 @@ public record UpgradeRestriction(List<String> whenDrops, List<ResourceLocation> 
         if (whenDrops.isEmpty()) return true;
         if (recipe == null) return false;
         for (DropEntry drop : recipe.drops()) {
-            Item item = BuiltInRegistries.ITEM.get(drop.item());
-            for (String scope : whenDrops) {
-                if (scope.startsWith("#")) {
-                    ResourceLocation tag = ResourceLocation.tryParse(scope.substring(1));
-                    if (tag != null && item.builtInRegistryHolder().is(TagKey.create(Registries.ITEM, tag))) return true;
-                } else if (scope.equals(drop.item().toString())) {
-                    return true;
+            // the drop's silk, smelt and fire variants count too, so a scope matching only the smelted item still applies
+            java.util.List<ResourceLocation> ids = new java.util.ArrayList<>();
+            ids.add(drop.item());
+            drop.silkItem().ifPresent(ids::add);
+            drop.smeltItem().ifPresent(ids::add);
+            drop.fireItem().ifPresent(ids::add);
+            for (ResourceLocation id : ids) {
+                Item item = BuiltInRegistries.ITEM.get(id);
+                for (String scope : whenDrops) {
+                    if (scope.startsWith("#")) {
+                        ResourceLocation tag = ResourceLocation.tryParse(scope.substring(1));
+                        if (tag != null && item.builtInRegistryHolder().is(TagKey.create(Registries.ITEM, tag))) return true;
+                    } else if (scope.equals(id.toString())) {
+                        return true;
+                    }
                 }
             }
         }

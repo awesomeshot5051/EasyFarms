@@ -38,6 +38,11 @@ public class EasyFarmsNeoForgeClient {
         modBus.addListener(EasyFarmsNeoForgeClient::registerExtensions);
         modBus.addListener(EasyFarmsNeoForgeClient::registerScreens);
         modBus.addListener(EasyFarmsNeoForgeClient::registerColors);
+        // Create's Ponder is optional: the scene plugin class is only touched while it is loaded
+        if (net.neoforged.fml.ModList.get().isLoaded("ponder")) {
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                    event.enqueueWork(com.awesomeshot5051.easyfarms.compat.ponder.EasyFarmsPonderPlugin::register));
+        }
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

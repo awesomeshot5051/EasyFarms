@@ -13,7 +13,8 @@ public final class FarmInfo {
     }
 
     public record Snapshot(boolean running, boolean environmentOk, int progressPercent, String toolName, long daysLeft, boolean infinite,
-                          long energy, long energyCapacity, String fluid, int fluidAmount, int fluidCapacity) {
+                          long energy, long energyCapacity, String fluid, int fluidAmount, int fluidCapacity,
+                          long cycles, long items, int blockReason) {
         /** Fill (0 to 1) of the ME bar, or -1 when the farm has no Powered card. */
         public float energyFill() {
             return energyCapacity <= 0 ? -1 : Math.min(1f, energy / (float) energyCapacity);
@@ -43,10 +44,14 @@ public final class FarmInfo {
                 return lines;
             }
             if (!environmentOk) lines.add(Component.translatable("gui.easy_farms.wrong_environment"));
+            if (blockReason == 2) lines.add(Component.translatable("gui.easy_farms.blocked.paused"));
+            if (blockReason == 3) lines.add(Component.translatable("gui.easy_farms.blocked.output_full"));
+            if (blockReason == 4) lines.add(Component.translatable("gui.easy_farms.blocked.no_fluid"));
             lines.add(Component.translatable("gui.easy_farms.progress", progressPercent));
             if (!toolName.isEmpty()) lines.add(Component.translatable("tooltip.easy_farms.tool", toolName));
             lines.add(infinite ? Component.translatable(toolName.isEmpty() ? "gui.easy_farms.inputs_infinite" : "gui.easy_farms.tool_infinite")
                     : Component.translatable(toolName.isEmpty() ? "gui.easy_farms.inputs_days" : "gui.easy_farms.tool_days", daysLeft));
+            if (cycles > 0) lines.add(Component.translatable("gui.easy_farms.stats", items, cycles));
             return lines;
         }
     }
@@ -60,6 +65,7 @@ public final class FarmInfo {
                 farm.hasInfiniteInputs(),
                 farm.energyStored(), farm.energyCapacity(),
                 farm.fluidId() == null ? "" : farm.fluidId().toString(), farm.fluidAmount(),
-                farm.kind() == com.awesomeshot5051.easyfarms.farm.FarmKind.LIQUID ? farm.fluidCapacity() : 0);
+                farm.kind() == com.awesomeshot5051.easyfarms.farm.FarmKind.LIQUID ? farm.fluidCapacity() : 0,
+                farm.cyclesDone(), farm.itemsMade(), farm.blockReason());
     }
 }

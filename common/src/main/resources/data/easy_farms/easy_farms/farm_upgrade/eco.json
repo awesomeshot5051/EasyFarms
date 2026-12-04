@@ -1,0 +1,27 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:eco",
+  "name": "Eco Card",
+  "description": "Eco mode: the farm takes twice as long per cycle, but its tool and inputs last four times as long. Speed cards and the Efficiency, Sharpness and Lure enchantments work at half their multiplier (a x8 Speed card becomes x4).",
+  "kinds": [
+    "resource",
+    "plant",
+    "mob"
+  ],
+  "requires": "any",
+  "effects": [
+    {
+      "type": "easy_farms:cycle_time",
+      "divisor": 0.5,
+      "toolless_only": false
+    },
+    {
+      "type": "easy_farms:input_lifetime",
+      "multiplier": 4.0
+    },
+    {
+      "type": "easy_farms:speedup_scale",
+      "scale": 0.5
+    }
+  ]
+}

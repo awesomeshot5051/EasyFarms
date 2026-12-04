@@ -1,0 +1,18 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:yield",
+  "name": "Yield Card",
+  "description": "Every finished cycle makes half as many items again (a fraction is a chance for one more). Install it once.",
+  "kinds": [
+    "resource",
+    "plant",
+    "mob"
+  ],
+  "requires": "any",
+  "effects": [
+    {
+      "type": "easy_farms:drop_multiplier",
+      "multiplier": 1.5
+    }
+  ]
+}

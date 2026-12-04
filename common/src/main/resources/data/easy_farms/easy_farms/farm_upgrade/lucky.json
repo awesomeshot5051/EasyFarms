@@ -1,0 +1,19 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:lucky",
+  "name": "Lucky Card",
+  "description": "The farm works as if its tool had Fortune on top of its own enchantments: +1 per card, up to 5 cards.",
+  "kinds": [
+    "resource",
+    "plant"
+  ],
+  "requires": "any",
+  "max_count": 5,
+  "effects": [
+    {
+      "type": "easy_farms:enchant_bonus",
+      "enchantment": "minecraft:fortune",
+      "levels": 1
+    }
+  ]
+}

@@ -35,6 +35,11 @@ public class EasyFarmsEmiPlugin implements EmiPlugin {
             registry.addWorkstation(category, icon);
         }
         registry.addRecipeHandler(com.awesomeshot5051.easyfarms.gui.ModMenus.FARM.get(), new FarmEmiHandler());
+        // the hoe + dirt/grass crafting recipe is a custom recipe, which EMI cannot lay out by itself: show a lookalike
+        registry.addRecipe(new dev.emi.emi.api.recipe.EmiCraftingRecipe(
+                java.util.List.of(dev.emi.emi.api.stack.EmiIngredient.of(net.minecraft.tags.ItemTags.HOES),
+                        dev.emi.emi.api.stack.EmiIngredient.of(java.util.List.of(EmiStack.of(net.minecraft.world.item.Items.DIRT), EmiStack.of(net.minecraft.world.item.Items.GRASS_BLOCK)))),
+                EmiStack.of(net.minecraft.world.item.Items.FARMLAND), EasyFarms.id("hoe_till_display"), true));
         for (FarmKind kind : FarmKind.values()) {
             for (RecipeHolder<FarmRecipe> holder : registry.getRecipeManager().getAllRecipesFor(ModRecipes.TYPES_BY_KIND.get(kind).get())) {
                 if (!holder.value().secret() || com.awesomeshot5051.easyfarms.trigger.SecretRecipes.isDiscovered(net.minecraft.client.Minecraft.getInstance().player, holder.id())) registry.addRecipe(new FarmEmiRecipe(categories.get(kind), holder));

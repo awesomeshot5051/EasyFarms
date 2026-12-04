@@ -15,7 +15,14 @@
   ],
   "inputs": [
     {
-      "item": "minecraft:grass_block",
+      "ingredients": [
+        {
+          "item": "minecraft:grass_block"
+        },
+        {
+          "item": "minecraft:dirt"
+        }
+      ],
       "count": 1
     },
     {

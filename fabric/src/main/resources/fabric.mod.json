@@ -30,6 +30,9 @@
 		],
 		"jade": [
 			"com.awesomeshot5051.easyfarms.compat.jade.EasyFarmsJadePlugin"
+		],
+		"modmenu": [
+			"com.awesomeshot5051.easyfarms.compat.modmenu.EasyFarmsModMenu"
 		]
 	},
 	"custom": {
