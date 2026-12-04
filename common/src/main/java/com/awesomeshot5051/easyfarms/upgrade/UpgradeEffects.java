@@ -33,9 +33,9 @@ public final class UpgradeEffects {
     /** Divides the "work" part of a cycle (everything except the animation window). Default: only for toolless recipes. */
     public record CycleTime(double divisor, boolean toolessOnly, java.util.Map<com.awesomeshot5051.easyfarms.farm.FarmKind, Double> kindDivisors) implements UpgradeEffect {
         public static final MapCodec<CycleTime> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Codec.DOUBLE.fieldOf("divisor").forGetter(CycleTime::divisor),
+                Codec.doubleRange(0.0001, 1.0E6).fieldOf("divisor").forGetter(CycleTime::divisor),
                 Codec.BOOL.optionalFieldOf("toolless_only", true).forGetter(CycleTime::toolessOnly),
-                Codec.unboundedMap(com.awesomeshot5051.easyfarms.farm.FarmKind.CODEC, Codec.DOUBLE).optionalFieldOf("kind_divisors", java.util.Map.of()).forGetter(CycleTime::kindDivisors)
+                Codec.unboundedMap(com.awesomeshot5051.easyfarms.farm.FarmKind.CODEC, Codec.doubleRange(0.0001, 1.0E6)).optionalFieldOf("kind_divisors", java.util.Map.of()).forGetter(CycleTime::kindDivisors)
         ).apply(i, CycleTime::new));
 
         @Override
@@ -47,6 +47,7 @@ public final class UpgradeEffects {
         public double modifyCycleTicks(FarmBlockEntity farm, FarmRecipe r, double ticks) {
             if (toolessOnly && !r.toolless()) return ticks;
             double d = kindDivisors.getOrDefault(farm.kind(), divisor);
+            if (d > 1) d = FarmBlockEntity.scaleSpeedup(d, farm.speedupScale());   // Eco: speed-ups work at part strength
             return (ticks - r.visualTicks()) / d + r.visualTicks();
         }
     }
@@ -144,6 +145,48 @@ public final class UpgradeEffects {
         }
     }
 
+    /**
+     * Makes the farm's speed-ups work at a fraction of their strength: their multiplier is multiplied by {@code scale}. A card that
+     * divides the cycle by 8 divides it by 4 at 0.5 (a speed-up never drops below 1, which is no effect). Used by the Eco card.
+     * <pre>{"type": "easy_farms:speedup_scale", "scale": 0.5}</pre>
+     */
+    public record SpeedupScale(double scale) implements UpgradeEffect {
+        public static final MapCodec<SpeedupScale> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).fieldOf("scale").forGetter(SpeedupScale::scale)
+        ).apply(i, SpeedupScale::new));
+
+        @Override
+        public MapCodec<? extends UpgradeEffect> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public double speedupScale() {
+            return scale;
+        }
+    }
+
+    /**
+     * The farm acts as if its tool had these extra enchantment levels, for example a card that gives Fortune I or Looting I.
+     * <pre>{"type": "easy_farms:enchant_bonus", "enchantment": "minecraft:fortune", "levels": 1}</pre>
+     */
+    public record EnchantBonus(net.minecraft.resources.Identifier enchantment, int levels) implements UpgradeEffect {
+        public static final MapCodec<EnchantBonus> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                net.minecraft.resources.Identifier.CODEC.fieldOf("enchantment").forGetter(EnchantBonus::enchantment),
+                Codec.intRange(1, 255).optionalFieldOf("levels", 1).forGetter(EnchantBonus::levels)
+        ).apply(i, EnchantBonus::new));
+
+        @Override
+        public MapCodec<? extends UpgradeEffect> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public int bonusEnchantLevel(net.minecraft.resources.Identifier id) {
+            return id.equals(enchantment) ? levels : 0;
+        }
+    }
+
     /** Multiplies the item counts of each finished cycle; a fractional part is a chance for one more of the stack. */
     public record DropMultiplier(double multiplier) implements UpgradeEffect {
         public static final MapCodec<DropMultiplier> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -189,8 +232,8 @@ public final class UpgradeEffects {
         public record Output(Identifier item, int count, float chance, int fortuneBonus) {
             private static final Codec<Output> FULL = RecordCodecBuilder.create(i -> i.group(
                     Identifier.CODEC.fieldOf("item").forGetter(Output::item),
-                    Codec.INT.optionalFieldOf("count", 1).forGetter(Output::count),
-                    Codec.FLOAT.optionalFieldOf("chance", 1F).forGetter(Output::chance),
+                    Codec.intRange(1, 4096).optionalFieldOf("count", 1).forGetter(Output::count),
+                    Codec.floatRange(0F, 1F).optionalFieldOf("chance", 1F).forGetter(Output::chance),
                     Codec.intRange(0, 64).optionalFieldOf("fortune_bonus", 0).forGetter(Output::fortuneBonus)
             ).apply(i, Output::new));
             public static final Codec<Output> CODEC = Codec.withAlternative(FULL, Identifier.CODEC.xmap(id -> new Output(id, 1, 1F, 0), Output::item));
@@ -369,7 +412,11 @@ public final class UpgradeEffects {
             for (int i = 0; i < handler.getSlots() && amount > 0; i++) {
                 ItemStack stack = handler.getStackInSlot(i);
                 if (!Rule.matchesItem(from, stack)) continue;
-                amount -= handler.extractItem(i, Math.min(amount, stack.getCount()), false).getCount();
+                while (amount > 0) {
+                    int got = handler.extractItem(i, amount, false).getCount();
+                    if (got <= 0) break;
+                    amount -= got;
+                }
             }
         }
 
@@ -729,6 +776,8 @@ public final class UpgradeEffects {
     public static final Supplier<MapCodec<InfiniteInputs>> INFINITE_INPUTS = Services.PLATFORM.register(KEY, "infinite_inputs", () -> InfiniteInputs.CODEC);
     public static final Supplier<MapCodec<RedstoneControl>> REDSTONE_CONTROL = Services.PLATFORM.register(KEY, "redstone_control", () -> RedstoneControl.CODEC);
     public static final Supplier<MapCodec<InputLifetime>> INPUT_LIFETIME = Services.PLATFORM.register(KEY, "input_lifetime", () -> InputLifetime.CODEC);
+    public static final Supplier<MapCodec<SpeedupScale>> SPEEDUP_SCALE = Services.PLATFORM.register(KEY, "speedup_scale", () -> SpeedupScale.CODEC);
+    public static final Supplier<MapCodec<EnchantBonus>> ENCHANT_BONUS = Services.PLATFORM.register(KEY, "enchant_bonus", () -> EnchantBonus.CODEC);
     public static final Supplier<MapCodec<DropMultiplier>> DROP_MULTIPLIER = Services.PLATFORM.register(KEY, "drop_multiplier", () -> DropMultiplier.CODEC);
 
     public static void init() {

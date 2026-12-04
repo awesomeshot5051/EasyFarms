@@ -37,6 +37,9 @@ public final class FarmJadeProvider {
             data.putString("Fluid", s.fluid());
             data.putInt("FluidAmount", s.fluidAmount());
             data.putInt("FluidCap", s.fluidCapacity());
+            data.putLong("Cycles", s.cycles());
+            data.putLong("Items", s.items());
+            data.putInt("Blocked", s.blockReason());
         }
 
         @Override
@@ -56,7 +59,8 @@ public final class FarmJadeProvider {
             FarmInfo.Snapshot s = new FarmInfo.Snapshot(data.getBooleanOr("Running", false), data.getBooleanOr("EnvOk", false), data.getIntOr("Progress", 0), data.getStringOr("Tool", ""),
                     data.getLongOr("DaysLeft", 0L), data.getBooleanOr("Infinite", false),
                     data.getLongOr("Energy", 0L), data.getLongOr("EnergyCap", 0L), data.getStringOr("Fluid", ""),
-                    data.getIntOr("FluidAmount", 0), data.getIntOr("FluidCap", 0));
+                    data.getIntOr("FluidAmount", 0), data.getIntOr("FluidCap", 0),
+                    data.getLongOr("Cycles", 0L), data.getLongOr("Items", 0L), data.getIntOr("Blocked", 0));
             for (Component line : s.lines()) tooltip.add(line);
             // Bars sit below all the other lines: the tank first, the ME bar last. Same style: coloured fill, value in the middle.
             if (s.hasTank()) bar(tooltip, s.fluidFill(), s.fluidText(), fluidColor(s.fluid()));

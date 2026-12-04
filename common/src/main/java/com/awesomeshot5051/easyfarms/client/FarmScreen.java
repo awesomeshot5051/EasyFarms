@@ -370,6 +370,9 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         if (mouseX >= leftPos + BAR_X && mouseX < leftPos + BAR_X + BAR_W && mouseY >= topPos + BAR_Y - 1 && mouseY <= topPos + BAR_Y + BAR_H + 1) {
             Component status = !menu.running() ? Component.translatable("gui.easy_farms.idle")
                     : !menu.environmentOk() ? Component.translatable("gui.easy_farms.wrong_environment")
+                    : menu.blockReason() == 2 ? Component.translatable("gui.easy_farms.blocked.paused")
+                    : menu.blockReason() == 3 ? Component.translatable("gui.easy_farms.blocked.output_full")
+                    : menu.blockReason() == 4 ? Component.translatable("gui.easy_farms.blocked.no_fluid")
                     : Component.translatable("gui.easy_farms.progress", menu.cycle() == 0 ? 0 : 100 * menu.progress() / menu.cycle());
             Component lifetime = menu.usesTool()
                     ? (menu.infinite() ? Component.translatable("gui.easy_farms.tool_infinite") : Component.translatable("gui.easy_farms.tool_days", menu.daysLeft()))

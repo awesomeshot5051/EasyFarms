@@ -47,6 +47,32 @@ public final class Config {
             return name;
         }
 
+        /** The name as people say it: "autoExportIntervalTicks" becomes "Auto Export Interval (ticks)". The file key stays the camelCase name. */
+        public String displayName() {
+            String n = name;
+            String unit = "";
+            if (n.endsWith("Mb")) {
+                n = n.substring(0, n.length() - 2);
+                unit = " (mB)";
+            } else if (n.endsWith("Ticks")) {
+                n = n.substring(0, n.length() - 5);
+                unit = " (ticks)";
+            } else if (n.endsWith("Days")) {
+                n = n.substring(0, n.length() - 4);
+                unit = " (days)";
+            }
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < n.length(); i++) {
+                char c = n.charAt(i);
+                if (i == 0) out.append(Character.toUpperCase(c));
+                else {
+                    if (Character.isUpperCase(c)) out.append(' ');
+                    out.append(c);
+                }
+            }
+            return out.toString().replace("Xp ", "XP ") + unit;
+        }
+
         public String[] comment() {
             return comment;
         }
@@ -141,7 +167,7 @@ public final class Config {
             "Maximum items the Auto-Export card moves per push, per side.");
 
     public static final Value<Integer> PRESET = new Value<>("difficultyPreset", 0, 0, 3, Integer::parseInt,
-            "0 = use timeMultiplier and baseInputLifetimeDays below as they are.",
+            "0 = use Time Multiplier and Base Input Lifetime below as they are.",
             "1 = casual (farms twice as fast, inputs last twice as long), 2 = balanced, 3 = hard (twice as slow, inputs last half as long).");
     public static final Value<Integer> COMPARATOR_MODE = new Value<>("comparatorMode", 0, 0, 2, Integer::parseInt,
             "What a comparator reads from a farm: 0 = cycle progress, 1 = how full the output slots are, 2 = how full the Liquid Farm tank is.");

@@ -37,13 +37,21 @@ public record UpgradeRestriction(List<String> whenDrops, List<Identifier> requir
         if (whenDrops.isEmpty()) return true;
         if (recipe == null) return false;
         for (DropEntry drop : recipe.drops()) {
-            net.minecraft.world.item.ItemStack item = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(drop.item()));
-            for (String scope : whenDrops) {
-                if (scope.startsWith("#")) {
-                    Identifier tag = Identifier.tryParse(scope.substring(1));
-                    if (tag != null && item.is(TagKey.create(Registries.ITEM, tag))) return true;
-                } else if (scope.equals(drop.item().toString())) {
-                    return true;
+            // the drop's silk, smelt and fire variants count too, so a scope matching only the smelted item still applies
+            java.util.List<Identifier> ids = new java.util.ArrayList<>();
+            ids.add(drop.item());
+            drop.silkItem().ifPresent(ids::add);
+            drop.smeltItem().ifPresent(ids::add);
+            drop.fireItem().ifPresent(ids::add);
+            for (Identifier id : ids) {
+                net.minecraft.world.item.ItemStack item = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(id));
+                for (String scope : whenDrops) {
+                    if (scope.startsWith("#")) {
+                        Identifier tag = Identifier.tryParse(scope.substring(1));
+                        if (tag != null && item.is(TagKey.create(Registries.ITEM, tag))) return true;
+                    } else if (scope.equals(id.toString())) {
+                        return true;
+                    }
                 }
             }
         }

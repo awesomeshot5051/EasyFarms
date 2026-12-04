@@ -68,15 +68,26 @@ public final class VanillaCraftingGrid implements CraftingGridType {
         return false;
     }
 
+    /** The crafting recipes per recipe type, kept until the recipe manager changes (a datapack reload makes a new one). */
+    private static final java.util.Map<RecipeType<?>, List<CraftingRecipe>> RECIPE_CACHE = new java.util.HashMap<>();
+    private static java.lang.ref.WeakReference<Object> cacheFor = new java.lang.ref.WeakReference<>(null);
+
     /** The crafting recipes this grid reads, in the order the game lists them. */
-    private static List<CraftingRecipe> recipes(ServerLevel level, CraftingGrid grid) {
+    private static synchronized List<CraftingRecipe> recipes(ServerLevel level, CraftingGrid grid) {
         RecipeType<?> type = grid.recipeType().map(BuiltInRegistries.RECIPE_TYPE::getValue).orElse(RecipeType.CRAFTING);
         if (type == null) return List.of();
-        List<CraftingRecipe> list = new ArrayList<>();
-        for (RecipeHolder<?> holder : level.recipeAccess().getRecipes()) {
-            if (holder.value().getType() == type && holder.value() instanceof CraftingRecipe recipe) list.add(recipe);
+        Object manager = level.recipeAccess();
+        if (cacheFor.get() != manager) {
+            RECIPE_CACHE.clear();
+            cacheFor = new java.lang.ref.WeakReference<>(manager);
         }
-        return list;
+        return RECIPE_CACHE.computeIfAbsent(type, t -> {
+            List<CraftingRecipe> list = new ArrayList<>();
+            for (RecipeHolder<?> holder : level.recipeAccess().getRecipes()) {
+                if (holder.value().getType() == t && holder.value() instanceof CraftingRecipe recipe) list.add(recipe);
+            }
+            return List.copyOf(list);
+        });
     }
 
     /**

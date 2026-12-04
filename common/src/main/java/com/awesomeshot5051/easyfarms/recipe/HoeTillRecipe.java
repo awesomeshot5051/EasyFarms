@@ -10,6 +10,19 @@ import net.minecraft.world.level.Level;
 
 /** A hoe and a dirt (or grass) block make farmland, the soil crop farms need. The hoe survives but loses 1 durability. */
 public class HoeTillRecipe extends CustomRecipe {
+    /**
+     * A plain shapeless recipe that looks like this one, only for recipe viewers (a custom recipe has no ingredients to show):
+     * any hoe and a dirt or grass block make farmland.
+     */
+    public static net.minecraft.world.item.crafting.ShapelessRecipe displayRecipe() {
+        java.util.List<net.minecraft.world.item.crafting.Ingredient> ingredients = java.util.List.of(
+                net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(net.minecraft.tags.ItemTags.HOES)),
+                net.minecraft.world.item.crafting.Ingredient.of(Items.DIRT, Items.GRASS_BLOCK));
+        return new net.minecraft.world.item.crafting.ShapelessRecipe(new net.minecraft.world.item.crafting.Recipe.CommonInfo(false),
+                new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(net.minecraft.world.item.crafting.CraftingBookCategory.MISC, ""),
+                new net.minecraft.world.item.ItemStackTemplate(Items.FARMLAND), ingredients);
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         int hoes = 0, grass = 0, other = 0;

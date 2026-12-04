@@ -122,6 +122,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.easy_farms.upgrades", "Upgrades");
         add("gui.easy_farms.back", "Back");
         add("gui.easy_farms.idle", "Idle: put a matching recipe in the slots");
+        add("gui.easy_farms.stats", "Made %s items in %s cycles");
+        add("gui.easy_farms.blocked.paused", "Paused: no redstone signal, or not enough energy");
+        add("gui.easy_farms.blocked.output_full", "Stopped: the output slots are full");
+        add("gui.easy_farms.blocked.no_fluid", "Stopped: the fluid this recipe needs is missing");
         add("gui.easy_farms.progress", "Progress: %s%%");
         add("gui.easy_farms.inputs_days", "Inputs last %s more day(s)");
         add("gui.easy_farms.inputs_infinite", "Inputs last forever");

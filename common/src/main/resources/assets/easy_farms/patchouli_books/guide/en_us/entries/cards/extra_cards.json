@@ -1,0 +1,19 @@
+{
+  "name": "Lucky, Plunder, Yield and Eco",
+  "category": "easy_farms:cards",
+  "icon": "easy_farms:upgrade_card",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Four cards that are plain datapack data (the blank $(item)Upgrade Card$() with a name).$(br2)$(thing)Lucky$(): Resource and Plant farms work as if the tool had Fortune on top of its own enchantments: +1 per card, up to 5 cards."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Plunder$(): Mob farms work as if the sword had Looting on top of its own enchantments: +1 per card, up to 3 cards.$(br2)$(thing)Yield$(): every cycle makes half as many items again; a fraction is a chance for one more."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Eco$(): cycles take twice as long, but the tool and the inputs last four times as long. Speed cards and the Efficiency, Sharpness and Lure enchantments work at half their multiplier (a x8 Speed card becomes x4; Efficiency's x2 becomes x1, so it does nothing).$(br2)Each is crafted with a ring of eight items around one centre item; hover the card in a recipe viewer to see it."
+    }
+  ]
+}
