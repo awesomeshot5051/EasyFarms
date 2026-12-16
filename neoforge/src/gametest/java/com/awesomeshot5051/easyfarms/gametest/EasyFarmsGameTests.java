@@ -58,6 +58,9 @@ public final class EasyFarmsGameTests {
 
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
+        // The test classes are on the classpath of every dev run; only the game test server (which sets this) registers them, otherwise
+        // the registry sync to a joining client would try to serialise them.
+        if (!Boolean.getBoolean("easyfarms.gametest")) return;
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(EasyFarms.id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
         FarmTests.register((name, ticks, body) -> add(event, env, name, ticks, body));
     }

@@ -115,7 +115,10 @@ public class FarmRenderer implements BlockEntityRenderer<FarmBlockEntity, FarmRe
                 Entity entity = entityCache.computeIfAbsent(type, t -> {
                     Entity created = t.create(level, EntitySpawnReason.LOAD);
                     // never added to the world, so it has no network id; renderers read it (Minecraft throws "before ID assignment")
-                    if (created != null) created.setId(-1000);
+                    if (created != null) {
+                        created.setId(-1000);
+                        faceForward(created);
+                    }
                     return created;
                 });
                 if (entity == null) return;
@@ -131,6 +134,24 @@ public class FarmRenderer implements BlockEntityRenderer<FarmBlockEntity, FarmRe
             }
             default -> {
             }
+        }
+    }
+
+    /**
+     * A new living entity gets a random yaw, but its "previous" head and body rotations stay 0. The display mob is never ticked, so the
+     * renderer's interpolation between previous and current rotation would sweep head and body against each other every frame
+     * (the head shakes violently). Set every rotation, current and previous, to the same fixed value.
+     */
+    private static void faceForward(Entity entity) {
+        entity.setYRot(0);
+        entity.setXRot(0);
+        entity.yRotO = 0;
+        entity.xRotO = 0;
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+            living.yHeadRot = 0;
+            living.yHeadRotO = 0;
+            living.yBodyRot = 0;
+            living.yBodyRotO = 0;
         }
     }
 
@@ -230,7 +251,8 @@ public class FarmRenderer implements BlockEntityRenderer<FarmBlockEntity, FarmRe
                 if (state.mob == null) return;
                 pose.pushPose();
                 pose.translate(0.5D, 1D / 16D, 0.5D);
-                pose.rotateDegrees(Axis.YP, -Direction.SOUTH.toYRot());
+                // The mob faces the way the farm faces (a mob model looks south at 0 degrees).
+                pose.rotateDegrees(Axis.YP, -state.facing.toYRot());
                 pose.translate(0D, 0D, 3D / 16D);
                 pose.scale(0.3F, 0.3F, 0.3F);
                 context.entityRenderer().submit(state.mob, camera, 0, 0, 0, pose, collector);

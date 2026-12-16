@@ -82,6 +82,7 @@ neoForge {
             gameDirectory = project.file('run_gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'neoforge.gameTestServer', 'true'
+            systemProperty 'easyfarms.gametest', 'true'
             sourceSet = sourceSets.gametest
         }
         server {
