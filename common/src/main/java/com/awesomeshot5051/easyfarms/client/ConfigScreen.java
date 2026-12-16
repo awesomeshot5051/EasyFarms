@@ -72,7 +72,7 @@ public class ConfigScreen extends Screen {
             int y = TOP + 5 + i * ROW_HEIGHT - (int) scroll;
             box.setY(y);
             boolean visible = y >= TOP - 5 && y + box.getHeight() <= viewBottom() + 5;
-            box.visible = visible;
+            box.setVisible(visible);
             box.active = visible;
         }
     }
@@ -123,8 +123,9 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         graphics.centeredText(font, title, width / 2, 15, 0xFFFFFFFF);
         // the scroll bar: a track, and a handle as tall as the visible share of the list
         if (maxScroll() > 0) {
@@ -136,7 +137,7 @@ public class ConfigScreen extends Screen {
             graphics.fill(x, handleY, x + BAR_WIDTH, handleY + handle, draggingBar || overBar(mouseX, mouseY) ? 0xFFC0C0C0 : 0xFF808080);
         }
         for (Row row : rows) {
-            if (!row.box().visible) continue;
+            if (!row.box().isVisible()) continue;
             graphics.text(font, row.value().displayName(), width / 2 - 150, row.box().getY() + 6, 0xFFFFFFFF);
             if (row.box().isHovered()) {
                 var tip = new ArrayList<net.minecraft.util.FormattedCharSequence>();
@@ -149,6 +150,6 @@ public class ConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

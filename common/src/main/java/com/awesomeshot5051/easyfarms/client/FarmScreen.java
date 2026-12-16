@@ -4,7 +4,7 @@ import com.awesomeshot5051.easyfarms.EasyFarms;
 import com.awesomeshot5051.easyfarms.gui.FarmMenu;
 import com.awesomeshot5051.easyfarms.farm.FarmKind;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -52,7 +52,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         // Under it, only while an installed card needs a catalyst: opens the Catalysts screen.
         catalystButton = addRenderableWidget(new ArrowButton(leftPos + imageWidth - 20, topPos + 21, Component.translatable("gui.easy_farms.catalysts"),
                 b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1)));
-        catalystButton.visible = menu.hasCatalystCards();
+        catalystButton.setVisible(menu.hasCatalystCards());
         // Under that, only with a Filter card: its own screen.
         filterButton = addRenderableWidget(new ArrowButton(leftPos + imageWidth - 20, topPos + 37, Component.translatable("gui.easy_farms.filter"),
                 b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 2)));
@@ -80,17 +80,17 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     }
 
     private void updateCardWidgets() {
-        if (variantButton != null) variantButton.visible = menu.hasVariantCard();
+        if (variantButton != null) variantButton.setVisible(menu.hasVariantCard());
         if (!menu.hasVariantCard()) variantPanelOpen = false;
         refreshVariants();
-        if (craftingButton != null) craftingButton.visible = menu.hasCraftingCard();
-        if (catalystButton != null) catalystButton.visible = menu.hasCatalystCards();
-        if (filterButton != null) filterButton.visible = menu.hasFilterCard();
+        if (craftingButton != null) craftingButton.setVisible(menu.hasCraftingCard());
+        if (catalystButton != null) catalystButton.setVisible(menu.hasCatalystCards());
+        if (filterButton != null) filterButton.setVisible(menu.hasFilterCard());
         if (xpButton != null) {
-            xpButton.visible = menu.hasExperienceCard();
+            xpButton.setVisible(menu.hasExperienceCard());
             xpButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.easy_farms.collect_xp", menu.xp())));
         }
-        if (sideButton != null) sideButton.visible = menu.hasExportCard();
+        if (sideButton != null) sideButton.setVisible(menu.hasExportCard());
         if (!menu.hasExportCard()) sidePanelOpen = false;
     }
 
@@ -269,9 +269,9 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         // Cycle progress.
         g.fill(leftPos + BAR_X, topPos + BAR_Y, leftPos + BAR_X + BAR_W, topPos + BAR_Y + BAR_H, 0xFF373737);
         if (menu.running() && menu.cycle() > 0) {
@@ -320,7 +320,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         var sprite = FluidTint.sprite(fluid);
         int tint = 0xFF000000 | FluidTint.tint(fluid);
         g.enableScissor(x, y, x + w, y + h);
-        for (int tx = x; tx < x + w; tx += 16) for (int ty = y; ty < y + h; ty += 16) g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, tx, ty, 16, 16, tint);
+        for (int tx = x; tx < x + w; tx += 16) for (int ty = y; ty < y + h; ty += 16) g.blitSprite(GuiPipeline.TEXTURED, sprite, tx, ty, 16, 16, tint);
         g.disableScissor();
     }
 
@@ -337,14 +337,15 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         g.text(font, title, (imageWidth - font.width(title)) / 2, 9, 0xFF000000 | FONT_COLOR, false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF000000 | FONT_COLOR, false);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         int hoveredVariant = variantAt(mouseX, mouseY);
         if (hoveredVariant >= 0) {
             g.setTooltipForNextFrame(font, new net.minecraft.world.item.ItemStack(variantList.get(hoveredVariant)), mouseX, mouseY);
@@ -355,17 +356,17 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         }
         int hoveredFace = faceAt(mouseX, mouseY);
         if (hoveredFace >= 0) {
-            g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.easy_farms.face." + FACE_KEYS[hoveredFace]),
+            Tooltips.set(g, font, List.of(Component.translatable("gui.easy_farms.face." + FACE_KEYS[hoveredFace]),
                     Component.translatable("gui.easy_farms.side_mode." + menu.sideMode(hoveredFace)),
                     Component.translatable("gui.easy_farms.side_click").withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
         }
         if (menu.powered() && inside(mouseX, mouseY, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H)) {
-            g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.easy_farms.energy", menu.energy(), menu.energyCapacity())), mouseX, mouseY);
+            Tooltips.set(g, font, List.of(Component.translatable("gui.easy_farms.energy", menu.energy(), menu.energyCapacity())), mouseX, mouseY);
         }
         if (menu.kind() == FarmKind.LIQUID && inside(mouseX, mouseY, TANK_X, TANK_Y, TANK_W, TANK_H)) {
             var fluid = menu.fluidKey();
             Component name = fluid == null || menu.fluidAmount() <= 0 ? Component.translatable("gui.easy_farms.tank_empty") : FluidTint.name(fluid);
-            g.setComponentTooltipForNextFrame(font, List.of(name, Component.translatable("gui.easy_farms.fluid_tank", menu.fluidAmount(), menu.fluidCapacity())), mouseX, mouseY);
+            Tooltips.set(g, font, List.of(name, Component.translatable("gui.easy_farms.fluid_tank", menu.fluidAmount(), menu.fluidCapacity())), mouseX, mouseY);
         }
         if (mouseX >= leftPos + BAR_X && mouseX < leftPos + BAR_X + BAR_W && mouseY >= topPos + BAR_Y - 1 && mouseY <= topPos + BAR_Y + BAR_H + 1) {
             Component status = !menu.running() ? Component.translatable("gui.easy_farms.idle")
@@ -377,7 +378,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
             Component lifetime = menu.usesTool()
                     ? (menu.infinite() ? Component.translatable("gui.easy_farms.tool_infinite") : Component.translatable("gui.easy_farms.tool_days", menu.daysLeft()))
                     : (menu.infinite() ? Component.translatable("gui.easy_farms.inputs_infinite") : Component.translatable("gui.easy_farms.inputs_days", menu.daysLeft()));
-            g.setComponentTooltipForNextFrame(font, List.of(status, lifetime), mouseX, mouseY);
+            Tooltips.set(g, font, List.of(status, lifetime), mouseX, mouseY);
         }
     }
 }

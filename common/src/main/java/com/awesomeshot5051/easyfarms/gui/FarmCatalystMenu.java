@@ -55,9 +55,9 @@ public class FarmCatalystMenu extends AbstractContainerMenu {
         }
         int top = playerInventoryTop();
         for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, top + row * 18));
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, top + row * 18, Slot.Section.INVENTORY));
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, top + 58));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, top + 58, Slot.Section.HOTBAR));
     }
 
     public int catalystSlotCount() {

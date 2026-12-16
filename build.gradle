@@ -46,6 +46,12 @@ tasks.register('buildAll') {
     }
 }
 
+tasks.register('testAll') {
+    group = 'verification'
+    description = 'Runs the data/metadata tests, then boots a real NeoForge server and runs the in-game tests.'
+    dependsOn ':common:test', ':neoforge:runGameTestServer'
+}
+
 tasks.register('cleanAll') {
     group = 'build'
     description = 'Cleans every module and deletes dist/.'

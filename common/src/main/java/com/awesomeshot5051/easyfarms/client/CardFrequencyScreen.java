@@ -41,8 +41,8 @@ public class CardFrequencyScreen extends AbstractContainerScreen<CardFrequencyMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF373737);
         g.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFFC6C6C6);
         g.text(font, title, leftPos + 8, topPos + 6, 0xFF404040, false);

@@ -9,7 +9,7 @@ public class HandlerSlot extends Slot {
     private final int index;
 
     public HandlerSlot(ItemStackHandler handler, int index, int x, int y) {
-        super(handler, index, x, y);
+        super(handler, index, x, y, Slot.Section.CONTAINER);
         this.handler = handler;
         this.index = index;
     }

@@ -39,7 +39,10 @@ public final class FarmValidator {
             if (recipe.drops().isEmpty() && recipe.fluid().isEmpty() && recipe.inscriber().isEmpty()) problems.add(where + ": has no drops and no fluid output");
             for (DropEntry drop : recipe.drops()) checkDrop(problems, where, drop);
             recipe.inscriber().ifPresent(i -> i.drops().forEach(d -> checkDrop(problems, where + " (inscriber)", d)));
-            if (!BuiltInRegistries.ITEM.containsKey(recipe.visual().target()) && !BuiltInRegistries.BLOCK.containsKey(recipe.visual().target())
+            boolean virtualFluid = recipe.visual().type().equals("fluid")
+                    && com.awesomeshot5051.easyfarms.tier.FluidContainer.of(server.registryAccess(), recipe.visual().target()) != null;
+            if (!virtualFluid && !BuiltInRegistries.ITEM.containsKey(recipe.visual().target()) && !BuiltInRegistries.BLOCK.containsKey(recipe.visual().target())
+                    && !BuiltInRegistries.FLUID.containsKey(recipe.visual().target())
                     && !BuiltInRegistries.ENTITY_TYPE.containsKey(recipe.visual().target())) {
                 problems.add(where + ": visual target " + recipe.visual().target() + " is not an item, block or entity");
             }
@@ -75,6 +78,8 @@ public final class FarmValidator {
     }
 
     private static void check(List<String> problems, String where, String field, Identifier id) {
+        // Items of a mod that is not installed (the Inscriber's AE2 prints...) are optional content, not a problem.
+        if (!id.getNamespace().equals("minecraft") && !com.awesomeshot5051.easyfarms.platform.Services.PLATFORM.isModLoaded(id.getNamespace())) return;
         if (!BuiltInRegistries.ITEM.containsKey(id)) problems.add(where + ": " + field + " " + id + " is not an item");
     }
 

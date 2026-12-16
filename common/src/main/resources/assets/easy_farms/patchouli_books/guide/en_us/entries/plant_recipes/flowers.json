@@ -29,11 +29,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(thing)Red Tulip$()$(br)In: Grass Block or Dirt + Red Tulip$(br)Out: Red Tulip x1-4$(br)$(7)No tool needed$()$(br2)$(thing)Rose Bush$()$(br)In: Grass Block or Dirt + Rose Bush$(br)Out: Rose Bush x1-4$(br)$(7)No tool needed$()"
+      "text": "$(thing)Red Tulip$()$(br)In: Grass Block or Dirt + Red Tulip$(br)Out: Red Tulip x1-4$(br)$(7)No tool needed$()$(br2)$(thing)Red Shrub$()$(br)In: Grass Block or Dirt + Red Shrub$(br)Out: Red Shrub x1-4$(br)$(7)No tool needed$()"
     },
     {
       "type": "patchouli:text",
-      "text": "$(thing)Sunflower$()$(br)In: Grass Block or Dirt + Sunflower$(br)Out: Sunflower x1-4$(br)$(7)No tool needed$()$(br2)$(thing)White Tulip$()$(br)In: Grass Block or Dirt + White Tulip$(br)Out: White Tulip x1-4$(br)$(7)No tool needed$()"
+      "text": "$(thing)Rose Bush$()$(br)In: Grass Block or Dirt + Rose Bush$(br)Out: Rose Bush x1-4$(br)$(7)No tool needed$()$(br2)$(thing)Sunflower$()$(br)In: Grass Block or Dirt + Sunflower$(br)Out: Sunflower x1-4$(br)$(7)No tool needed$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)White Tulip$()$(br)In: Grass Block or Dirt + White Tulip$(br)Out: White Tulip x1-4$(br)$(7)No tool needed$()"
     }
   ]
 }

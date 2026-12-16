@@ -5,7 +5,10 @@ import com.awesomeshot5051.easyfarms.recipe.FarmRecipe;
 import com.awesomeshot5051.easyfarms.tier.FarmTier;
 import com.awesomeshot5051.easyfarms.tier.FarmUpgrade;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -29,16 +32,16 @@ public final class FarmCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("easyfarms").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("easyfarms").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
         root.then(Commands.literal("validate").executes(c -> validate(c.getSource())));
         root.then(Commands.literal("dump")
                 .then(Commands.literal("tiers").executes(c -> tiers(c.getSource())))
                 .then(Commands.literal("cards").executes(c -> cards(c.getSource())))
                 .then(Commands.literal("recipes").executes(c -> recipes(c.getSource(), null))
-                        .then(Commands.argument("kind", StringArgumentType.word())
-                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                        java.util.Arrays.stream(FarmKind.values()).map(FarmKind::getSerializedName), b))
-                                .executes(c -> recipes(c.getSource(), StringArgumentType.getString(c, "kind"))))));
+                        .then(Commands.argument("kind", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, c, b) -> net.minecraft.commands.suggestions.SuggestionContext.suggest(
+                                        java.util.Arrays.stream(FarmKind.values()).map(FarmKind::getSerializedName), b)))
+                                .executes(c -> recipes(c.getSource(), StringArgument.getString(c, "kind"))))));
         dispatcher.register(root);
     }
 

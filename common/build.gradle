@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-base'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 neoForge {
@@ -16,6 +16,10 @@ sourceSets.main.resources {
 }
 
 dependencies {
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
     // Recipe viewer / tooltip APIs: loader-independent classes only.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
@@ -37,5 +41,24 @@ artifacts {
     commonJava sourceSets.main.java.sourceDirectories.singleFile
     sourceSets.main.resources.srcDirs.each { dir ->
         commonResources(dir)
+    }
+}
+
+// The tests see the same Minecraft (and the same compile-only APIs) as the main code.
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+}
+
+// Data and logic tests (./gradlew :common:test). They read the mod's resource folders directly and boot vanilla's registries.
+tasks.named('test') {
+    useJUnitPlatform()
+    workingDir = projectDir
+    systemProperty 'easyfarms.root', rootProject.projectDir.absolutePath
+    systemProperty 'easyfarms.minecraft_version', project.minecraft_version
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = false
     }
 }

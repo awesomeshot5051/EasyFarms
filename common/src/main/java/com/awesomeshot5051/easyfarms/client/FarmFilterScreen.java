@@ -31,8 +31,8 @@ public class FarmFilterScreen extends AbstractContainerScreen<FarmFilterMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF373737);
         g.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFFC6C6C6);
         List<net.minecraft.resources.Identifier> items = menu.items();
@@ -77,12 +77,13 @@ public class FarmFilterScreen extends AbstractContainerScreen<FarmFilterMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         int cell = cellAt(mouseX, mouseY);
         if (cell >= 0) {
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(menu.items().get(cell)));
-            g.setComponentTooltipForNextFrame(font, List.of(stack.getHoverName(),
+            Tooltips.set(g, font, List.of(stack.getHoverName(),
                     Component.translatable(menu.isBlocked(cell) ? "gui.easy_farms.filter_blocked" : "gui.easy_farms.filter_allowed")), mouseX, mouseY);
         }
     }

@@ -13,7 +13,7 @@ public final class FluidTint {
 
     /** RGB tint to multiply the fluid's still texture with. */
     public static int of(Fluid fluid) {
-        return fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER ? WATER : 0xFFFFFF;
+        return fluid == Fluids.WATER ? WATER : 0xFFFFFF;
     }
 
     private static com.awesomeshot5051.easyfarms.tier.FluidContainer virtual(net.minecraft.resources.Identifier id) {

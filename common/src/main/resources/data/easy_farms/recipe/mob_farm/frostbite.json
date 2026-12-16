@@ -1,0 +1,37 @@
+{
+  "inputs": [
+    {
+      "ingredient": "minecraft:rotten_flesh",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:ice_ball",
+      "count": 1
+    }
+  ],
+  "tool": "minecraft:swords",
+  "visual": {
+    "type": "mob",
+    "target": "minecraft:frostbite"
+  },
+  "base_ticks": 600,
+  "visual_ticks": 200,
+  "drops": [
+    {
+      "item": "minecraft:rotten_flesh",
+      "min": 0,
+      "max": 2,
+      "looting_min": 4,
+      "looting_max": 8
+    },
+    {
+      "item": "minecraft:ice_ball",
+      "min": 0,
+      "max": 3,
+      "looting_min": 3,
+      "looting_max": 6
+    }
+  ],
+  "type": "easy_farms:mob_farm",
+  "xp": 5
+}

@@ -5,8 +5,9 @@ import com.awesomeshot5051.easyfarms.farm.FarmKind;
 import com.awesomeshot5051.easyfarms.recipe.HoeTillRecipe;
 import com.awesomeshot5051.easyfarms.recipe.ModRecipes;
 import com.awesomeshot5051.easyfarms.registry.ModItems;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -22,7 +23,6 @@ import com.awesomeshot5051.easyfarms.recipe.SizedIngredient;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Crafting recipes for the three farm blocks and the upgrade cards. What a farm does is NOT here: that is the
@@ -31,29 +31,9 @@ import java.util.concurrent.CompletableFuture;
 public class ModRecipeProvider extends RecipeProvider {
     private final java.nio.file.Path resourceRecipes;
 
-    public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output, java.nio.file.Path resourceRecipes) {
-        super(registries, output);
+    public ModRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements, java.nio.file.Path resourceRecipes) {
+        super(recipes, advancements, EasyFarms.MODID);
         this.resourceRecipes = resourceRecipes;
-    }
-
-    /** The data provider the generator runs; it builds a {@link ModRecipeProvider} with the right output. */
-    public static class Runner extends RecipeProvider.Runner {
-        private final java.nio.file.Path resourceRecipes;
-
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-            this.resourceRecipes = output.getOutputFolder().resolve("../../main/resources/data/easy_farms/recipe/resource_farm").normalize();
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new ModRecipeProvider(registries, output, resourceRecipes);
-        }
-
-        @Override
-        public String getName() {
-            return "Easy Farms recipes";
-        }
     }
 
     @Override
@@ -65,23 +45,23 @@ public class ModRecipeProvider extends RecipeProvider {
         // Glass case with the machine's signature item in the middle (pickaxe / hoe / lava bucket) and a base block.
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, EasyFarms.FARM_BLOCKS.get(FarmKind.RESOURCE).get())
                 .pattern("###").pattern("#P#").pattern("#I#")
-                .define('#', Tags.Items.GLASS_PANES).define('P', ItemTags.PICKAXES).define('I', Items.IRON_BLOCK)
+                .define('#', Tags.BlockItems.GLASS_PANES.item()).define('P', ItemTags.PICKAXES).define('I', Items.IRON_BLOCK)
                 .unlockedBy("has_iron_block", has(Items.IRON_BLOCK))
                 .save(out, id("resource_farm"));
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, EasyFarms.FARM_BLOCKS.get(FarmKind.PLANT).get())
                 .pattern("###").pattern("#H#").pattern("#D#")
-                .define('#', Tags.Items.GLASS_PANES).define('H', ItemTags.HOES).define('D', Items.DIRT)
+                .define('#', Tags.BlockItems.GLASS_PANES.item()).define('H', ItemTags.HOES).define('D', Items.DIRT)
                 .unlockedBy("has_dirt", has(Items.DIRT))
                 .save(out, id("plant_farm"));
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, EasyFarms.FARM_BLOCKS.get(FarmKind.MOB).get())
                 .pattern("###").pattern("#L#").pattern("ISI")
-                .define('#', Tags.Items.GLASS_PANES).define('L', Items.LAVA_BUCKET).define('I', Items.IRON_INGOT).define('S', ItemTags.SWORDS)
+                .define('#', Tags.BlockItems.GLASS_PANES.item()).define('L', Items.LAVA_BUCKET).define('I', Items.IRON_INGOT).define('S', ItemTags.SWORDS)
                 .unlockedBy("has_lava_bucket", has(Items.LAVA_BUCKET))
                 .save(out, id("mob_farm"));
 
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, EasyFarms.FARM_BLOCKS.get(FarmKind.LIQUID).get())
                 .pattern("#B#").pattern("#D#").pattern("#C#")
-                .define('#', Tags.Items.GLASS_PANES).define('B', Items.BUCKET).define('D', Items.POINTED_DRIPSTONE).define('C', Items.CAULDRON)
+                .define('#', Tags.BlockItems.GLASS_PANES.item()).define('B', Items.BUCKET).define('D', Items.POINTED_DRIPSTONE).define('C', Items.CAULDRON)
                 .unlockedBy("has_cauldron", has(Items.CAULDRON))
                 .save(out, id("liquid_farm"));
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.POWERED_UPGRADE.get())

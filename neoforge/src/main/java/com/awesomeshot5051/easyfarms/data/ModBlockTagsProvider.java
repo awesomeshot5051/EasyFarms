@@ -10,11 +10,11 @@ import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagsProvider extends BlockTagsProvider {
     public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
-        super(output, lookup, EasyFarms.MODID);
+        super(output, lookup);
     }
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        EasyFarms.FARM_BLOCKS.values().forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(b.get()));
+        EasyFarms.FARM_BLOCKS.values().forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getResourceKey(b.get()).orElseThrow()));
     }
 }

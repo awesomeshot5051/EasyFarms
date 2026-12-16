@@ -23,6 +23,9 @@ public class EasyFarmsNeoForge {
         NeoForgePlatform.bind(modBus);
         modBus.addListener(EasyFarmsNeoForge::registerCapabilities);
         modBus.addListener(EasyFarmsNeoForge::onCommonSetup);
+        // Dispensers recolour farms: dispensing is a component on the item in 26.4, so every dye gets the extra behaviour.
+        modBus.addListener(net.neoforged.neoforge.event.ModifyDefaultComponentsEvent.class, event ->
+                event.modifyMatching((item, components) -> FarmEvents.isDye(item), (components, context, item) -> FarmEvents.patchDyeDispensing(components)));
         modBus.addListener(EasyFarmsNeoForge::enqueueCompat);
         NeoForge.EVENT_BUS.addListener(EasyFarmsNeoForge::syncRecipes);
     }
@@ -38,7 +41,6 @@ public class EasyFarmsNeoForge {
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(FarmEvents::registerDispenserBehaviors);
         // Auto Importer cards: each network's code is only touched when that mod is installed.
         if (Services.PLATFORM.isModLoaded("ae2")) {
             com.awesomeshot5051.easyfarms.farm.network.NetworkImporters.register("ae2", new com.awesomeshot5051.easyfarms.compat.ae2.Ae2Importer());

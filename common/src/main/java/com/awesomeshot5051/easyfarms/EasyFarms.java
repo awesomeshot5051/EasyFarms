@@ -82,6 +82,7 @@ public final class EasyFarms {
         ModTriggers.init();
         ModRecipes.init();
         ModMenus.init();
+        Services.PLATFORM.register(Registries.DISPENSE_BEHAVIOR_TYPE, "dye_farm", () -> com.awesomeshot5051.easyfarms.events.FarmEvents.DYE_CODEC);
 
         // Synced to clients: the farm GUI and recipes look tiers up on both sides.
         Services.PLATFORM.registerClientboundPayload(com.awesomeshot5051.easyfarms.net.LootPreviewPayload.TYPE, com.awesomeshot5051.easyfarms.net.LootPreviewPayload.CODEC,

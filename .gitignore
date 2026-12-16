@@ -13,3 +13,7 @@ CFREAD.env
 .env
 *.env
 run_data/
+
+# In-game test server world
+run_gametest/
+logs/

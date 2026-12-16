@@ -9,7 +9,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(thing)Quartz Cluster$()$(br)In: Quartz Cluster$(br)Out: Charged Certus Quartz Crystal x1-3$(br)$(7)Tool: pickaxe; Fortune: Charged Certus Quartz Crystal x1-5$()$(br2)$(thing)Entro Block$()$(br)In: Entro Block$(br)Out: Entro Block x1-3$(br)$(7)Tool: pickaxe; Fortune: Entro Block x1-5$()"
+      "text": "$(thing)Charged Certus Quartz Crystal$()$(br)In: Charged Certus Quartz Crystal$(br)Out: Charged Certus Quartz Crystal x1-3$(br)$(7)Tool: pickaxe; Fortune: Charged Certus Quartz Crystal x1-5$()$(br2)$(thing)Entro Block$()$(br)In: Entro Block$(br)Out: Entro Block x1-3$(br)$(7)Tool: pickaxe; Fortune: Entro Block x1-5$()"
     },
     {
       "type": "patchouli:text",

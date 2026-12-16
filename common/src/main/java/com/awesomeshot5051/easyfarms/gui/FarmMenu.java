@@ -70,9 +70,9 @@ public class FarmMenu extends AbstractContainerMenu {
         }
         this.firstPlayer = FarmBlockEntity.INPUTS + 1 + outputSlots;
         for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 82 + row * 18));
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 82 + row * 18, Slot.Section.INVENTORY));
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 140));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 140, Slot.Section.HOTBAR));
 
         this.data = farm != null ? new ContainerData() {
             @Override

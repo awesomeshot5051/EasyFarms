@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "ingredient": "minecraft:icicle",
+      "count": 1
+    }
+  ],
+  "tool": "minecraft:pickaxes",
+  "visual": {
+    "type": "block",
+    "target": "minecraft:icicle"
+  },
+  "base_ticks": 600,
+  "drops": [
+    {
+      "item": "minecraft:icicle",
+      "max": 3,
+      "fortune_max": 5
+    }
+  ],
+  "type": "easy_farms:resource_farm"
+}

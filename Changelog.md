@@ -1,10 +1,37 @@
 # Changelog
 
-This is the changelog for the `26.1.2` branch (Minecraft 26.1.2, NeoForge 26.1.2.126), written from the commit history.
+This is the changelog for the `26.4` branch (Minecraft 26.4, NeoForge 26.4.0.34-beta), written from the commit history.
 Versions are listed newest first, each with its commit and date.
 
 
 ## 4.0.0
+
+### Minecraft 26.4
+- Ported to **Minecraft 26.4** on NeoForge 26.4.0.34-beta and Fabric (Fabric API 0.169.4+26.4, Loom 1.19.7). The game version range is
+  `[26.4, 26.5)`, so 26.4.1 works too.
+- **Screens:** every farm screen draws through the new `GuiGraphicsExtractor`; slot tooltips (upgrade restrictions, catalyst hints, the
+  Crafting card's status) are built on the new slot widgets. Slots declare their section (container, inventory, hotbar).
+- **Client registries:** the farm renderer and the menu screens are registered in the new client registries (Fabric: `BuiltInClientRegistries`;
+  NeoForge: `DependentDeferredRegister`).
+- **Commands:** `/easyfarms` uses Minecraft's own argument type and permission check (the command tree is data now), so it no longer
+  breaks when a world loads.
+- **Dispensers:** dispensing is a component on the item now. A dispenser still recolours a farm with dye; the dye gets the extra
+  behaviour through each loader's "modify default components" event.
+- **Block sounds** use the new block sound sets, the Liquid Farm bucket lookup follows the fluid-to-bucket item key change, and
+  NeoForge's registry creation, menu opening and data generators follow the 26.4 API.
+- **Compatibility bumps:** JEI 32.5.0.10, Jade 26.4.2, Mod Menu 22.0.0-rc.1, Cloth Config 26.4.173, Fabric API 0.169.4. The One Probe,
+  Patchouli, AE2, Refined Storage and DimStorage have no 26.4 build yet; their integrations still compile against the newest build and
+  load when those mods update, and they stay out of the dev runtime for now (`with_top`, `with_patchouli`, `with_content_mods`).
+
+### New in 26.4
+- **Mob Farm: Frostbite** (the new zombie variant): Rotten Flesh + Ice Ball in, Rotten Flesh and Ice Balls out.
+- **Resource Farm:** Icicle, Ice Crystal and Brittle Ice, and (generated from the block registry) Snow Bricks, Packed Ice Bricks,
+  Chiseled Packed Ice, Polished Calcite, Polished Calcite Bricks, Calcite Pillar and Chiseled Soulshale.
+- Guide book: the Frostbite and the new blocks are listed.
+
+### Tests
+- `./gradlew :common:test` runs data and metadata tests (every recipe, model, translation and the guide are checked against 26.4's
+  registries), and the NeoForge game tests (`./gradlew :neoforge:runGameTestServer`) start a real server with the mod.
 
 ### New
 - **Plant Farms accept dirt or grass.** Every recipe that needed a grass block now takes a grass block or dirt, so you no longer need
@@ -21,7 +48,7 @@ Versions are listed newest first, each with its commit and date.
   every datapack reload.
 - **Settings screen:** it now scrolls (mouse wheel or drag the bar), so no option falls off the screen.
 - **Fabric:** a Mod Menu entry opens the settings screen (Configured is no longer needed for that).
-- **Recipe viewers:** the hoe crafting recipe now shows in JEI.
+- **Recipe viewers:** the hoe crafting recipe now shows in JEI and EMI.
 - **Guide:** new entries for status and statistics, commands, the Lucky/Plunder/Yield/Eco cards, side modes, network importers,
   variants (Chisel), tool abilities and fluid containers.
 - **Translations:** German, Spanish and French now cover every string.
@@ -33,6 +60,7 @@ Versions are listed newest first, each with its commit and date.
 - **Progress bar and fluid tank** no longer wrap or cap with very long cycles or large tank capacities (menu data is 16-bit).
 - **Silk Touch pickup flag** can no longer stay armed after a cancelled break and swallow the contents of a later break.
 - **Upgrade `when_drops` scopes** now also match a drop's Silk Touch, smelted and Fire Aspect forms.
+- **Mob Farm crash:** the mob shown in a Mob Farm had no entity ID, so the game crashed with "Tried to access entity ID before ID assignment" as soon as one was in view.
 - **Chunk Loader** drops saved positions whose farm no longer exists, so they cannot keep a chunk loaded forever.
 - Datapack validation: `divisor`, `chance`, `base_ticks`, `visual_ticks` and Convert Drops output `count` are range-checked.
 
@@ -47,6 +75,24 @@ Versions are listed newest first, each with its commit and date.
   tasks are now on this branch too. The Modrinth token file may be named `MAPI.env` or `MRAPI.env`.
 - `.gitignore` now ignores `*.env` and `run_data/`.
 - Removed the unused legacy `data/easy_farms/farms/*.json` files and fixed outdated comments.
+
+## 3.3.0
+
+### Minecraft 26.3
+- Ported to **Minecraft 26.3** on NeoForge 26.3.0.102 and Fabric (Fabric API 0.166.0+26.3). Rendering, advancement triggers, recipes,
+  loot and tag code follow the 26.3 API changes; the NeoForge data generators now bootstrap recipes and loot tables through the
+  data pack registries.
+- NeoForge mod metadata uses `iconFile` (the square icon) instead of the deprecated `logoFile`.
+
+### New recipes for the blocks added in 26.2 and 26.3
+- **Plant Farm:** the **Poplar** tree (sapling, log, stripped log and the orange, red and yellow Poplar leaves) and **Red Shrub**.
+- **Resource Farm:** the **Sulfur** and **Cinnabar** stone families (the plain block, polished, bricks and chiseled), generated from the
+  block registry like every other full block.
+- Guide book: the new recipes are listed (Poplar under Trees, Red Shrub under Flowers, Sulfur and Cinnabar under Stone, Soil and Sand).
+
+### Development
+- The NeoForge data generation runs use their own game directory (`neoforge/run_data`), so mods in `run/mods` no longer break them.
+- `with_patchouli` (gradle.properties) turns the dev-only Patchouli dependency off while it has no build for the Minecraft version.
 
 ## 3.2.0
 

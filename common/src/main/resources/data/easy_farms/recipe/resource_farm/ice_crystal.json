@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "ingredient": "minecraft:ice_crystal",
+      "count": 1
+    }
+  ],
+  "tool": "minecraft:pickaxes",
+  "visual": {
+    "type": "block",
+    "target": "minecraft:ice_crystal"
+  },
+  "base_ticks": 600,
+  "drops": [
+    {
+      "item": "minecraft:ice_crystal",
+      "max": 3,
+      "fortune_max": 5
+    }
+  ],
+  "type": "easy_farms:resource_farm"
+}

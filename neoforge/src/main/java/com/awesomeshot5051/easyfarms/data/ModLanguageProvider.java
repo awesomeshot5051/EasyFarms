@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 public class ModLanguageProvider extends LanguageProvider {
     public ModLanguageProvider(PackOutput output) {
-        super(output, EasyFarms.MODID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

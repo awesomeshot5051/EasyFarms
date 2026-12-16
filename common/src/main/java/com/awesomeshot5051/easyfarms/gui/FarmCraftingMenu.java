@@ -43,9 +43,9 @@ public class FarmCraftingMenu extends AbstractContainerMenu {
         this.farm = farm;
         for (int i = 0; i < FarmBlockEntity.CRAFT_TARGETS; i++) addSlot(new GhostSlot(targets, i, TARGET_X + i * 18, TARGET_Y));
         for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         this.data = farm != null ? new ContainerData() {
             @Override
             public int get(int index) {
@@ -146,7 +146,7 @@ public class FarmCraftingMenu extends AbstractContainerMenu {
     /** A slot that shows an item but never holds or gives one. */
     private static class GhostSlot extends Slot {
         GhostSlot(SimpleContainer container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

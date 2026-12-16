@@ -7,17 +7,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 
 /**
  * The old farms' special interactions: shift-use with a card or dye, and dispensers with dye.
- * The loaders hook {@link #allowsSneakUse} into their right-click event and call {@link #registerDispenserBehaviors()}.
+ * The loaders hook {@link #allowsSneakUse} into their right-click event and call {@link #patchDyeDispensing}.
  */
 public final class FarmEvents {
     private FarmEvents() {
@@ -32,26 +35,40 @@ public final class FarmEvents {
         return held.has(DataComponents.DYE) || FarmUpgrade.isCard(level.registryAccess(), held);
     }
 
-    /** Call after registries are frozen: every dye item (including other mods') gets the behaviour. */
-    public static void registerDispenserBehaviors() {
-        BuiltInRegistries.ITEM.stream()
-                .filter(item -> item instanceof DyeItem)
-                .forEach(item -> DispenserBlock.registerBehavior(item, new DyeDispenseBehavior()));
+    /** Registered under {@code easy_farms:dye_farm} so the behaviour is a proper dispense behaviour type. */
+    public static final MapCodec<DyeDispenseBehavior> DYE_CODEC = MapCodec.unit(DyeDispenseBehavior::new);
+
+    /** True for a dye item (also other mods' dyes, which extend {@link net.minecraft.world.item.DyeItem}). */
+    public static boolean isDye(net.minecraft.world.item.Item item) {
+        return item instanceof net.minecraft.world.item.DyeItem;
     }
 
-    /** A dispenser facing a farm with dye in it recolours the farm. Otherwise it dispenses the dye as usual. */
-    static class DyeDispenseBehavior extends DefaultDispenseItemBehavior {
+    /**
+     * Dispensing is data in 26.4 (a component on the item). The loaders call this from their "modify default components" event for every
+     * dye, so the dispenser first tries to recolour a farm and otherwise drops the dye as before.
+     */
+    public static void patchDyeDispensing(DataComponentMap.Builder components) {
+        components.set(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.<DispenseBehavior>of(new DyeDispenseBehavior(), DropItemDispenseBehavior.INSTANCE)));
+    }
+
+    /** A dispenser facing a farm with dye in it recolours the farm. Otherwise it does nothing, and the next behaviour (dropping the dye) runs. */
+    public static class DyeDispenseBehavior implements DispenseBehavior {
         @Override
-        protected ItemStack execute(BlockSource source, ItemStack stack) {
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             Direction facing = source.state().getValue(DispenserBlock.FACING);
             BlockPos target = source.pos().relative(facing);
             DyeColor dye = stack.get(DataComponents.DYE);
             if (dye != null && source.level().getBlockEntity(target) instanceof FarmBlockEntity farm && farm.canDye()) {
                 farm.setColor(dye);
                 stack.shrink(1);
-                return stack;
+                return DispenseResult.success(stack);
             }
-            return super.execute(source, stack);
+            return DispenseResult.failure();
+        }
+
+        @Override
+        public MapCodec<? extends DispenseBehavior> codec() {
+            return DYE_CODEC;
         }
     }
 }

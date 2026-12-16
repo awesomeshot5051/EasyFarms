@@ -161,7 +161,7 @@ public class FarmRecipeCategory implements IRecipeCategory<RecipeHolder<FarmReci
         }
         if (recipe.fluid().isPresent()) {
             var out = recipe.fluid().get();
-            ItemStack bucket = new ItemStack(BuiltInRegistries.FLUID.getValue(out.fluid()).getBucket());
+            ItemStack bucket = new ItemStack(BuiltInRegistries.ITEM.getValue(BuiltInRegistries.FLUID.getValue(out.fluid()).getBucket()));
             if (!bucket.isEmpty()) {
                 int col = i % 9, row = i / 9;
                 builder.addSlot(RecipeIngredientRole.OUTPUT, 4 + col * SLOT, OUTPUT_Y + row * SLOT).addItemStack(bucket)

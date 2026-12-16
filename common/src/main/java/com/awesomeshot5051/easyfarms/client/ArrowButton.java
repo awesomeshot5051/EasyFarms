@@ -12,9 +12,9 @@ public class ArrowButton extends Button.Plain {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g) {
         extractDefaultSprite(g);
-        int color = active ? (isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF) : 0xFFA0A0A0;
+        int color = active ? ((isHovered() || isFocused()) ? 0xFFFFFFA0 : 0xFFFFFFFF) : 0xFFA0A0A0;
         int cx = getX() + 3, cy = getY() + 7; // arrow tip at the left, centred vertically
         g.fill(cx + 2, cy - 1, cx + 8, cy + 1, color);        // shaft
         g.fill(cx, cy - 1, cx + 2, cy + 1, color);            // tip

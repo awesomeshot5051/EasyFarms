@@ -285,6 +285,10 @@ Requires JDK 21 on the 1.21.1 branch (`master`) and JDK 25 on the 26.1.2 branch 
 `./gradlew runData` for datagen. Optional content mods for testing (AE2 and friends) load in dev when
 `with_content_mods=true` in `gradle.properties`.
 
+**Tests:** `./gradlew testAll` runs everything. `./gradlew :common:test` checks the data (every recipe, model, translation, the guide book and the build
+metadata against the Minecraft version's registries). `./gradlew :neoforge:runGameTestServer` starts a real NeoForge server with the mod and runs the in-game
+tests in `neoforge/src/gametest` (every farm kind making items, the commands, dispensers, menus, saving). Neither needs a display.
+
 **README files:** they are the same on every branch. Run `python3 tools/sync_readmes.py --install` once after cloning: a pre-commit hook then keeps the
 version table above current, and a post-commit hook copies `README.md` and `READMES/` to the other version branches (`tools/sync_readmes.py`).
 

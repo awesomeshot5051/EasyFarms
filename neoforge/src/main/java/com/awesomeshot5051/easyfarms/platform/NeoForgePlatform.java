@@ -10,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -19,7 +18,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -35,6 +34,7 @@ import java.util.function.Supplier;
 /** NeoForge implementation of {@link IPlatform}. Registrations are collected, then attached to the mod bus by {@link #bind}. */
 public class NeoForgePlatform implements IPlatform {
     private static final Map<Identifier, DeferredRegister<?>> REGISTERS = new LinkedHashMap<>();
+    private static final List<Registry<?>> NEW_REGISTRIES = new ArrayList<>();
     private static final List<Runnable> DATAPACK_REGISTRIES = new ArrayList<>();
     private static final List<java.util.function.Consumer<net.neoforged.neoforge.network.registration.PayloadRegistrar>> PAYLOADS = new ArrayList<>();
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, EasyFarms.MODID);
@@ -52,8 +52,13 @@ public class NeoForgePlatform implements IPlatform {
         ATTACHMENTS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        modBus.addListener(NeoForgePlatform::onNewRegistry);
         modBus.addListener(NeoForgePlatform::onNewDatapackRegistry);
         modBus.addListener(NeoForgePlatform::onRegisterPayloads);
+    }
+
+    private static void onNewRegistry(net.neoforged.neoforge.registries.NewRegistryEvent event) {
+        NEW_REGISTRIES.forEach(event::register);
     }
 
     private static void onRegisterPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
@@ -73,14 +78,14 @@ public class NeoForgePlatform implements IPlatform {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
     }
 
-    private static void onNewDatapackRegistry(DataPackRegistryEvent.NewRegistry event) {
+    private static void onNewDatapackRegistry(NewDatapackRegistryEvent event) {
         DatapackRegistrar.event = event;
         DATAPACK_REGISTRIES.forEach(Runnable::run);
         DatapackRegistrar.event = null;
     }
 
     private static final class DatapackRegistrar {
-        static DataPackRegistryEvent.NewRegistry event;
+        static NewDatapackRegistryEvent event;
     }
 
     @SuppressWarnings("unchecked")
@@ -174,13 +179,14 @@ public class NeoForgePlatform implements IPlatform {
     @Override
     @SuppressWarnings("unchecked")
     public <T> Registry<T> createSyncedRegistry(ResourceKey<Registry<T>> key) {
-        DeferredRegister<T> register = registerFor((ResourceKey<? extends Registry<? super T>>) key);
-        return register.makeRegistry(b -> b.sync(true));
+        Registry<T> registry = new net.neoforged.neoforge.registries.RegistryBuilder<>(key).sync(true).create();
+        NEW_REGISTRIES.add(registry);
+        return registry;
     }
 
     @Override
     public <T> void registerSyncedDatapackRegistry(ResourceKey<Registry<T>> key, Codec<T> codec) {
-        DATAPACK_REGISTRIES.add(() -> DatapackRegistrar.event.dataPackRegistry(key, codec, codec));
+        DATAPACK_REGISTRIES.add(() -> DatapackRegistrar.event.worldRegistry(key, codec, codec));
     }
 
     @Override
@@ -190,7 +196,22 @@ public class NeoForgePlatform implements IPlatform {
 
     @Override
     public <D> void openMenu(ServerPlayer player, Component title, D data, StreamCodec<RegistryFriendlyByteBuf, D> codec, ServerMenuFactory factory) {
-        player.openMenu(new SimpleMenuProvider(factory::create, title), buf -> codec.encode(buf, data));
+        player.openMenu(new net.minecraft.world.MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return title;
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, net.minecraft.world.entity.player.Inventory inventory, Player p) {
+                return factory.create(containerId, inventory, p);
+            }
+
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
+                codec.encode(buf, data);
+            }
+        });
     }
 
     @Override

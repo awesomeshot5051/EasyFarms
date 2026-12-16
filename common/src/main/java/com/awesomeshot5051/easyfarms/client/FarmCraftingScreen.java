@@ -26,8 +26,8 @@ public class FarmCraftingScreen extends AbstractContainerScreen<FarmCraftingMenu
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF373737);
         g.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFFC6C6C6);
         for (Slot slot : menu.slots) {
@@ -50,11 +50,14 @@ public class FarmCraftingScreen extends AbstractContainerScreen<FarmCraftingMenu
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        var hoveredWidget = getHoveredSlot();
+        Slot hoveredSlot = hoveredWidget == null ? null : hoveredWidget.slot();
         if (hoveredSlot != null && hoveredSlot.index < FarmBlockEntity.CRAFT_TARGETS && hoveredSlot.hasItem()) {
             int status = menu.statusOf(hoveredSlot.index);
-            g.setComponentTooltipForNextFrame(font, java.util.List.of(hoveredSlot.getItem().getHoverName(),
+            Tooltips.set(g, font, java.util.List.of(hoveredSlot.getItem().getHoverName(),
                     Component.translatable(status == 2 ? "gui.easy_farms.crafting_no_recipe" : "gui.easy_farms.crafting_ok")), mouseX, mouseY);
         }
     }

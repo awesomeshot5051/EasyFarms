@@ -47,7 +47,7 @@ public class FarmBlock extends Block implements EntityBlock {
     private final FarmKind kind;
 
     public FarmBlock(FarmKind kind, Properties properties) {
-        super(properties.mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion());
+        super(properties.mapColor(MapColor.METAL).strength(2.5F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.METAL).noOcclusion());
         this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FLOOR, FarmFloor.defaultFor(kind)));
     }
@@ -121,7 +121,7 @@ public class FarmBlock extends Block implements EntityBlock {
             var fluidId = farm.fluidId();
             var fluid = fluidId == null ? null : net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(fluidId);
             if (fluid == null || fluid == net.minecraft.world.level.material.Fluids.EMPTY || farm.fluidAmount() < 1000) return InteractionResult.TRY_WITH_EMPTY_HAND;
-            ItemStack filled = new ItemStack(fluid.getBucket());
+            ItemStack filled = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(fluid.getBucket()));
             if (filled.isEmpty() || filled.is(net.minecraft.world.item.Items.BUCKET)) return InteractionResult.TRY_WITH_EMPTY_HAND;
             if (!level.isClientSide()) {
                 farm.extractFluid(1000, false);
