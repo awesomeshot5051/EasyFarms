@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "CPC",
+    "RCR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "minecraft:chest",
+    "P": "minecraft:iron_pickaxe"
+  },
+  "result": {
+    "id": "easy_farms:upgrade_card",
+    "count": 1,
+    "components": {
+      "easy_farms:card": "easy_farms:tool_restock"
+    }
+  }
+}

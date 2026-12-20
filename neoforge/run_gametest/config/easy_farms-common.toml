@@ -1,0 +1,59 @@
+#Multiplies every farm's cycle time (2.0 = twice as slow)
+#Range: 0.01 ~ 1000.0
+timeMultiplier = 1.0
+
+#Minecraft days of operation before a farm uses up its input items, at the base tier.
+#Each tool tier multiplies this (see the farm_tier data). The Infinity upgrade skips it.
+#Range: 1 ~ 100000
+baseInputLifetimeDays = 30
+
+#Millibuckets (mB) a Liquid Farm's tank holds without Capacity upgrades (1000 mB = one bucket; default 16000 = 16 buckets).
+#Each Capacity upgrade multiplies it (see the capacity card's farm_upgrade data).
+#Range: 1 ~ 1000000
+liquidBaseCapacityMb = 16000
+
+#Farms with the Experience card (and smelting Resource Farms) drop experience.
+#Range: false ~ true
+xpEnabled = true
+
+#Multiplies all experience farms give (0.5 = half).
+#Range: 0.0 ~ 100.0
+xpMultiplier = 1.0
+
+#The Void card destroys items that do not fit the output slots. Turn off to disable the card's effect.
+#Range: false ~ true
+voidCardEnabled = true
+
+#The Filter card discards the outputs you block. Turn off to disable the card's effect.
+#Range: false ~ true
+filterCardEnabled = true
+
+#The Crafting card crafts the farm's outputs into the targets you set. Turn off to disable the card's effect.
+#Range: false ~ true
+craftingCardEnabled = true
+
+#The Auto-Export card pushes outputs into neighbouring containers and applies its per-side settings.
+#Range: false ~ true
+autoExportEnabled = true
+
+#How often the Auto-Export card pushes (20 ticks = 1 second).
+#Range: 1 ~ 1200
+autoExportIntervalTicks = 20
+
+#Maximum items the Auto-Export card moves per push, per side.
+#Range: 1 ~ 64
+autoExportItemsPerPush = 16
+
+#0 = use Time Multiplier and Base Input Lifetime below as they are.
+#1 = casual (farms twice as fast, inputs last twice as long), 2 = balanced, 3 = hard (twice as slow, inputs last half as long).
+#Range: 0 ~ 3
+difficultyPreset = 0
+
+#What a comparator reads from a farm: 0 = cycle progress, 1 = how full the output slots are, 2 = how full the Liquid Farm tank is.
+#Range: 0 ~ 2
+comparatorMode = 0
+
+#A few particles above a farm each time it finishes a cycle.
+#Range: false ~ true
+cycleParticles = true
+

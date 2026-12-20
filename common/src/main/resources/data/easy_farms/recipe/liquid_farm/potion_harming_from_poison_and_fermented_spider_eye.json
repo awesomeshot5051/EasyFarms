@@ -1,0 +1,28 @@
+{
+  "type": "easy_farms:liquid_farm",
+  "inputs": [
+    {
+      "ingredient": "minecraft:potion",
+      "potion": "minecraft:poison",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:fermented_spider_eye",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "visual": {
+    "type": "fluid",
+    "target": "easy_farms:potion_harming"
+  },
+  "base_ticks": 2400,
+  "fluid": {
+    "fluid": "easy_farms:potion_harming",
+    "amount": 1000
+  },
+  "visual_ticks": 0
+}

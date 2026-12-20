@@ -113,6 +113,32 @@ public class NeoForgePlatform implements IPlatform {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack extractItem(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+                                                          net.minecraft.core.Direction side, java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int max) {
+        var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, pos, side);
+        if (handler == null || max <= 0) return net.minecraft.world.item.ItemStack.EMPTY;
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            for (int i = 0; i < handler.size(); i++) {
+                var resource = handler.getResource(i);
+                int amount = handler.getAmountAsInt(i);
+                if (resource.isEmpty() || amount <= 0 || !filter.test(resource.toStack(1))) continue;
+                int taken = handler.extract(i, resource, Math.min(max, amount), tx);
+                if (taken > 0) {
+                    tx.commit();
+                    return resource.toStack(taken);
+                }
+            }
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int burnTime(net.minecraft.server.level.ServerLevel level, net.minecraft.world.item.ItemStack stack) {
+        return stack.isEmpty() ? 0 : stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING, level.fuelValues());
+    }
+
+    @Override
     public int insertFluid(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side,
                            Identifier fluid, int millibuckets) {
         var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK, pos, side);

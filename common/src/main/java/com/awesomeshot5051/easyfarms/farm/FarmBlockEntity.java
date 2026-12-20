@@ -102,6 +102,18 @@ public class FarmBlockEntity extends BlockEntity {
             contentsChanged();
         }
     };
+    /** The Potion Bottler card's two slots: 0 glass bottles, 1 gunpowder (optional). Shown in the Liquid Farm's side screen while the card is installed. */
+    private final ItemStackHandler bottler = new ItemStackHandler(2) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.is(slot == 0 ? Items.GLASS_BOTTLE : Items.GUNPOWDER);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
     public static final net.minecraft.tags.TagKey<Item> PRESS_TAG = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.Identifier.fromNamespaceAndPath(com.awesomeshot5051.easyfarms.EasyFarms.MODID, "inscriber_presses"));
 
@@ -143,9 +155,9 @@ public class FarmBlockEntity extends BlockEntity {
      * Slots 0-2 are the inputs, 3-6 the outputs, 7-24 the catalysts. Each loader exposes it through its own item-transfer API.
      */
     private final WorldlyContainer automation = new WorldlyContainer() {
-        private static final int FIRST_OUTPUT = INPUTS, FIRST_CATALYST = INPUTS + OUTPUTS;
+        private static final int FIRST_OUTPUT = INPUTS, FIRST_CATALYST = INPUTS + OUTPUTS, FIRST_BOTTLER = INPUTS + OUTPUTS + UPGRADE_SLOTS;
         private final int[] sides = {0, 1, 2, 3, 4, 5, 6};
-        private final int[] back = java.util.stream.IntStream.range(FIRST_CATALYST, FIRST_CATALYST + UPGRADE_SLOTS).toArray();
+        private final int[] back = java.util.stream.IntStream.range(FIRST_CATALYST, FIRST_BOTTLER + 2).toArray();
 
         @Override
         public int[] getSlotsForFace(Direction side) {
@@ -182,18 +194,19 @@ public class FarmBlockEntity extends BlockEntity {
 
         @Override
         public int getContainerSize() {
-            return FIRST_CATALYST + UPGRADE_SLOTS;
+            return FIRST_BOTTLER + 2;
         }
 
         @Override
         public boolean isEmpty() {
-            return inputs.isEmpty() && outputs.isEmpty() && catalysts.isEmpty();
+            return inputs.isEmpty() && outputs.isEmpty() && catalysts.isEmpty() && bottler.isEmpty();
         }
 
         @Override
         public ItemStack getItem(int slot) {
             if (slot < FIRST_OUTPUT) return inputs.getStackInSlot(slot);
             if (slot < FIRST_CATALYST) return outputs.getStackInSlot(slot - FIRST_OUTPUT);
+            if (slot >= FIRST_BOTTLER) return bottler.getStackInSlot(slot - FIRST_BOTTLER);
             return catalysts.getStackInSlot(slot - FIRST_CATALYST);
         }
 
@@ -216,6 +229,7 @@ public class FarmBlockEntity extends BlockEntity {
         public void setItem(int slot, ItemStack stack) {
             if (slot < FIRST_OUTPUT) inputs.setStackInSlot(slot, stack);
             else if (slot < FIRST_CATALYST) outputs.setStackInSlot(slot - FIRST_OUTPUT, stack);
+            else if (slot >= FIRST_BOTTLER) bottler.setStackInSlot(slot - FIRST_BOTTLER, stack);
             else catalysts.setStackInSlot(slot - FIRST_CATALYST, stack);
         }
 
@@ -223,6 +237,7 @@ public class FarmBlockEntity extends BlockEntity {
         public boolean canPlaceItem(int slot, ItemStack stack) {
             if (slot < FIRST_OUTPUT) return inputs.isItemValid(slot, stack);
             if (slot < FIRST_CATALYST) return false;
+            if (slot >= FIRST_BOTTLER) return hasBottlerCard() && bottler.isItemValid(slot - FIRST_BOTTLER, stack);
             return catalysts.isItemValid(slot - FIRST_CATALYST, stack);
         }
 
@@ -288,6 +303,21 @@ public class FarmBlockEntity extends BlockEntity {
     private long itemsMade;
     /** Ticks the recipe has really been running since its inputs were last used up. */
     private long operatingTicks;
+    /** Redstone card: what the signal does ({@link #RS_ON}, {@link #RS_OFF}, {@link #RS_PULSE}). */
+    private byte redstoneMode;
+    public static final int RS_ON = 0, RS_OFF = 1, RS_PULSE = 2, RS_MODES = 3;
+    /** Pulse mode: cycles still owed to rising edges that arrived; one is spent per finished cycle. */
+    private int pulses;
+    public static final int MAX_PULSES = 16;
+    private boolean prevSignal;
+    /** Tool Restock card: set when the tool broke, until a replacement is found; the broken tool's item and tool tag say what to look for. */
+    private boolean restockPending;
+    private String restockItem = "", restockTag = "";
+    private int restockRank;
+    /** Input Feed card: what each input slot held before the farm used up its inputs (empty = nothing owed). */
+    private final ItemStack[] feedOwed = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
+    /** Fuel card: working ticks the burning fuel item has left. */
+    private int fuelBurn;
 
     // Client copies of what the renderer needs; the server fills them through the update tag.
     @Nullable
@@ -359,7 +389,9 @@ public class FarmBlockEntity extends BlockEntity {
 
     public boolean isCatalystValid(int catalystSlot, ItemStack stack) {
         String item = catalystItemOf(catalystSlot);
-        return item != null && com.awesomeshot5051.easyfarms.upgrade.UpgradeRules.matchesAny(List.of(item), stack);
+        if (item == null) return false;
+        if (item.equals(com.awesomeshot5051.easyfarms.upgrade.UpgradeEffects.Fuel.FUEL_SLOT)) return fuelTime(stack) > 0;
+        return com.awesomeshot5051.easyfarms.upgrade.UpgradeRules.matchesAny(List.of(item), stack);
     }
 
     /** The layout the slots should have: each installed card, in slot order, gets the next free catalyst slots. */
@@ -434,6 +466,10 @@ public class FarmBlockEntity extends BlockEntity {
         return automation;
     }
 
+    public ItemStackHandler bottlerSlots() {
+        return bottler;
+    }
+
     public ItemStackHandler pressSlot() {
         return press;
     }
@@ -475,11 +511,11 @@ public class FarmBlockEntity extends BlockEntity {
         return timer;
     }
 
-    /** Why a farm with a recipe is not working right now: 0 nothing, 1 wrong environment, 2 paused (redstone or energy), 3 outputs full, 4 missing fluid. */
+    /** Why a farm with a recipe is not working right now: 0 nothing, 1 wrong environment, 2 paused (redstone or energy), 3 outputs full, 4 missing fluid, 5 out of fuel. */
     public int blockReason() {
         if (recipe == null) return 0;
         if (!environmentOk()) return 1;
-        if (isPaused()) return 2;
+        if (isPaused()) return anyEffect(e -> e.outOfFuel(this)) ? 5 : 2;
         if (!hasOutputRoom()) return 3;
         if (!fluidInputOk()) return 4;
         return 0;
@@ -683,6 +719,10 @@ public class FarmBlockEntity extends BlockEntity {
             unstackable = Math.max(unstackable, e.unstackableBase());
         }
         int max = stack.getMaxStackSize();
+        // Bottled potions (they never stack) get a base of 16 on a Liquid Farm, so the Potion Bottler does not stall after four bottles
+        if (max == 1 && kind == FarmKind.LIQUID && stack.has(net.minecraft.core.component.DataComponents.POTION_CONTENTS)) {
+            return (int) Math.min(1 << 20, Math.round(16 * Math.max(1, multiplier)));
+        }
         if (multiplier <= 1) return max;
         if (max > 1) return (int) Math.min(1 << 20, Math.round(max * multiplier));
         return unstackable > 0 ? (int) Math.min(1 << 20, Math.round(unstackable * multiplier)) : max;
@@ -801,6 +841,236 @@ public class FarmBlockEntity extends BlockEntity {
         if (level == null) return false;
         for (UpgradeEffect e : effects()) if (e.pausesFarm(this)) return true;
         return false;
+    }
+
+    // ---- redstone modes ----
+
+    public int redstoneMode() {
+        return redstoneMode;
+    }
+
+    /** True while a Potion Bottler card is installed (the Liquid Farm's side screen with the bottle, gunpowder and potion slots shows). */
+    public boolean hasBottlerCard() {
+        return anyEffect(e -> e instanceof com.awesomeshot5051.easyfarms.upgrade.UpgradeEffects.PotionBottler);
+    }
+
+    /** True while a Redstone card is installed (its mode button shows). */
+    public boolean hasRedstoneModes() {
+        return anyEffect(UpgradeEffect::controlsRedstone);
+    }
+
+    public int pulses() {
+        return pulses;
+    }
+
+    /** Cycles the Redstone card's mode: works while powered -> works while unpowered -> one cycle per pulse. */
+    public void cycleRedstoneMode() {
+        redstoneMode = (byte) ((redstoneMode + 1) % RS_MODES);
+        pulses = 0;
+        sync();
+    }
+
+    /** False while the Redstone card's mode says the farm must wait (no signal, a signal, or no pulse left). Works on both sides. */
+    public boolean redstoneAllows() {
+        if (level == null) return true;
+        return switch (redstoneMode) {
+            case RS_OFF -> !level.hasNeighborSignal(worldPosition);
+            case RS_PULSE -> pulses > 0;
+            default -> level.hasNeighborSignal(worldPosition);
+        };
+    }
+
+    /** Server side, every tick: a rising edge of the signal books one cycle in pulse mode. */
+    private void redstoneEdge() {
+        boolean signal = level.hasNeighborSignal(worldPosition);
+        if (signal && !prevSignal && redstoneMode == RS_PULSE && pulses < MAX_PULSES && anyEffect(UpgradeEffect::controlsRedstone)) {
+            pulses++;
+            sync();
+        }
+        prevSignal = signal;
+    }
+
+    // ---- neighbouring containers (Tool Restock and Input Feed cards) ----
+
+    /** Takes up to {@code max} items the filter accepts from a container next to the farm (faces set to Off in the Sides panel are skipped). */
+    private ItemStack pullFromNeighbours(java.util.function.Predicate<ItemStack> filter, int max) {
+        if (!(level instanceof ServerLevel server)) return ItemStack.EMPTY;
+        boolean sides = hasExportCard();
+        for (Direction dir : Direction.values()) {
+            if (sides && sideMode(dir) == SIDE_OFF) continue;
+            ItemStack got = com.awesomeshot5051.easyfarms.platform.Services.PLATFORM.extractItem(server, worldPosition.relative(dir), dir.getOpposite(), filter, max);
+            if (!got.isEmpty()) return got;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Remembers what the broken tool was, so the Tool Restock card can look for the same item (or one of the same kind and tier). */
+    private void rememberBrokenTool(ItemStack tool) {
+        if (tool.isEmpty() || !anyEffect(e -> e instanceof com.awesomeshot5051.easyfarms.upgrade.UpgradeEffects.RestockTool)) return;
+        restockPending = true;
+        restockItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(tool.getItem()).toString();
+        restockTag = recipe != null && recipe.value().tool().isPresent() ? recipe.value().tool().get().location().toString() : "";
+        FarmTier tier = tier(tool);
+        restockRank = tier == null ? 0 : tier.rank();
+        setChanged();
+    }
+
+    @Nullable
+    private FarmTier tier(ItemStack stack) {
+        return level == null ? null : FarmTier.find(level.registryAccess(), stack);
+    }
+
+    /** Tool Restock card, server side, every tick: looks once a second for a replacement after a break. */
+    public void restockToolTick() {
+        if (!restockPending || !(level instanceof ServerLevel)) return;
+        if (!toolSlot.getStackInSlot(0).isEmpty()) {
+            restockPending = false;   // someone put a tool in by hand
+            setChanged();
+            return;
+        }
+        if (level.getGameTime() % 20 == 0) tryRestock();
+    }
+
+    /** Takes a replacement tool from a container next to the farm: the same item first, then any tool of the same kind and at least the same tier. */
+    private void tryRestock() {
+        ItemStack found = pullFromNeighbours(s -> restockItem.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString()), 1);
+        if (found.isEmpty() && !restockTag.isEmpty()) {
+            var id = net.minecraft.resources.Identifier.tryParse(restockTag);
+            if (id != null) {
+                var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id);
+                found = pullFromNeighbours(s -> {
+                    if (!s.is(tag)) return false;
+                    FarmTier tier = tier(s);
+                    return tier != null && tier.rank() >= restockRank;
+                }, 1);
+            }
+        }
+        if (found.isEmpty()) return;
+        toolSlot.setStackInSlot(0, found.copyWithCount(1));
+        restockPending = false;
+        toolWear = 0;
+        level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.5F, 1.0F);
+        setChanged();
+    }
+
+    /** Input Feed card, server side: refills input slots the farm emptied (or ran down) when it used up its inputs. */
+    public void feedInputsTick() {
+        if (!(level instanceof ServerLevel) || level.getGameTime() % 20 != 7) return;
+        for (int i = 0; i < INPUTS; i++) {
+            ItemStack owed = feedOwed[i];
+            if (owed.isEmpty()) continue;
+            ItemStack have = inputs.getStackInSlot(i);
+            if (!have.isEmpty() && !ItemStack.isSameItemSameComponents(have, owed)) {
+                feedOwed[i] = ItemStack.EMPTY;   // someone put something else in: nothing is owed any more
+                continue;
+            }
+            int missing = owed.getCount() - have.getCount();
+            if (missing <= 0) {
+                feedOwed[i] = ItemStack.EMPTY;
+                continue;
+            }
+            ItemStack found = pullFromNeighbours(s -> ItemStack.isSameItemSameComponents(s, owed), missing);
+            if (found.isEmpty()) continue;
+            ItemStack rest = inputs.insertItem(i, found, false);
+            if (!rest.isEmpty()) Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, rest);
+            if (inputs.getStackInSlot(i).getCount() >= owed.getCount()) feedOwed[i] = ItemStack.EMPTY;
+            setChanged();
+        }
+    }
+
+    // ---- fuel (Fuel card) ----
+
+    /** Working ticks the burning fuel has left (0 = not burning). */
+    public int fuelBurn() {
+        return fuelBurn;
+    }
+
+    /** Furnace burn time of a stack in ticks (0 = not a fuel). */
+    public int fuelTime(ItemStack stack) {
+        return level instanceof ServerLevel server ? com.awesomeshot5051.easyfarms.platform.Services.PLATFORM.burnTime(server, stack) : clientFuelTime(stack);
+    }
+
+    /** On the client the fuel list is read from the level (the server sends it). Used for slot validity in the Catalysts screen. */
+    @SuppressWarnings("deprecation")
+    private int clientFuelTime(ItemStack stack) {
+        return level == null || stack.isEmpty() ? 0 : level.fuelValues().burnDuration(stack);
+    }
+
+    /** The catalyst slot that takes this item, or -1 (the slot a card such as the Fuel or Potion Bottler card owns). */
+    public int catalystSlotFor(String item) {
+        for (int h = 0; h < UPGRADE_SLOTS; h++) if (item.equals(catalystItemOf(h))) return h;
+        return -1;
+    }
+
+    /** Lights the next fuel item when nothing burns and the farm has a recipe to run. */
+    public void igniteFuel(double multiplier) {
+        if (fuelBurn > 0 || recipe == null) return;
+        int slot = catalystSlotFor(com.awesomeshot5051.easyfarms.upgrade.UpgradeEffects.Fuel.FUEL_SLOT);
+        if (slot < 0) return;
+        ItemStack fuel = catalysts.getStackInSlot(slot);
+        int time = fuelTime(fuel);
+        if (fuel.isEmpty() || time <= 0) return;
+        var remainder = fuel.getItem().getCraftingRemainder();
+        fuel.shrink(1);
+        if (fuel.isEmpty()) catalysts.setStackInSlot(slot, remainder == null ? ItemStack.EMPTY : remainder.create());
+        else if (remainder != null) Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, remainder.create());
+        fuelBurn = (int) Math.max(1, Math.min(Integer.MAX_VALUE / 2, Math.round(time * multiplier)));
+        sync();
+    }
+
+    private double fuelDebt;
+
+    /** One working tick of burning, {@code rate} burn ticks long (Efficiency cards make it a fraction, carried over like energy). The client hears when the fuel runs out. */
+    public void burnFuel(double rate) {
+        if (fuelBurn <= 0) return;
+        fuelDebt += Math.max(0, rate);
+        int whole = (int) fuelDebt;
+        fuelDebt -= whole;
+        if (whole <= 0) return;
+        fuelBurn = Math.max(0, fuelBurn - whole);
+        if (fuelBurn == 0) sync();
+        else setChanged();
+    }
+
+    // ---- potions (Potion Bottler card) ----
+
+    /** Fills one glass bottle from a potion in the tank; makes a splash potion if the gunpowder slot holds gunpowder. */
+    public void bottlePotion() {
+        var id = fluidId();
+        if (!(level instanceof ServerLevel) || id == null || fluidAmount <= 0) return;
+        var container = com.awesomeshot5051.easyfarms.tier.FluidContainer.of(level.registryAccess(), id);
+        if (container == null || container.potion().isEmpty() || fluidAmount < container.amount()) return;
+        if (bottler.getStackInSlot(0).isEmpty()) return;
+        boolean splash = !bottler.getStackInSlot(1).isEmpty();
+        ItemStack potion = container.filledStack(splash ? Items.SPLASH_POTION : Items.POTION);
+        if (potion.isEmpty() || !outputs.insertItem(potion.copy(), true).isEmpty()) return;
+        outputs.insertItem(potion, false);
+        bottler.extractItem(0, 1, false);
+        if (splash) bottler.extractItem(1, 1, false);
+        extractFluid(container.amount(), false);
+    }
+
+    /** Without a Potion Bottler card a Liquid Farm has no bottle slots and no potion outputs: whatever is in them goes back to the world. */
+    private void releaseBottlerItems() {
+        if (kind != FarmKind.LIQUID || hasBottlerCard() || (bottler.isEmpty() && outputs.isEmpty())) return;
+        for (ItemStackHandler handler : List.of(bottler, outputs)) {
+            for (int i = 0; i < handler.getSlots(); i++) {
+                ItemStack stack = handler.getStackInSlot(i);
+                if (stack.isEmpty()) continue;
+                Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, stack);
+                handler.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    // ---- statistics ----
+
+    /** Credits the finished cycle to the player who last opened the farm (vanilla's Statistics screen, General tab). */
+    private void awardStats(ServerLevel server, long made) {
+        if (lastUser == null) return;
+        var player = server.getServer().getPlayerList().getPlayer(lastUser);
+        if (player == null) return;
+        com.awesomeshot5051.easyfarms.registry.ModStats.award(player, made);
     }
 
     // ---- enchantments on the tool ----
@@ -1018,6 +1288,9 @@ public class FarmBlockEntity extends BlockEntity {
         if (fluidAmount > fluidCap) fluidAmount = fluidCap;
         exportTick();
         importTick();
+        redstoneEdge();
+        releaseBottlerItems();
+        for (UpgradeEffect e : effects()) e.onServerTick(this);
         updateComparator();
         if (recipe == null || isPaused() || !hasOutputRoom() || !environmentOk() || !fluidInputOk()) return;
 
@@ -1026,6 +1299,10 @@ public class FarmBlockEntity extends BlockEntity {
         if (++timer >= cycleTicks()) {
             timer = 0;
             produce((ServerLevel) level);
+            if (redstoneMode == RS_PULSE && pulses > 0 && anyEffect(UpgradeEffect::controlsRedstone)) {
+                pulses--;
+                sync();
+            }
         }
         if (!hasInfiniteInputs()) wear();
     }
@@ -1084,6 +1361,23 @@ public class FarmBlockEntity extends BlockEntity {
         tag.read("Settings", Settings.CODEC).ifPresent(this::applySettings);
         xp = keepXp;
         setChanged();
+    }
+
+    /** The installed upgrade cards as stacks (one stack per slot), for the Memory Card. */
+    public List<ItemStack> installedCardStacks() {
+        List<ItemStack> list = new ArrayList<>();
+        for (int i = 0; i < upgrades.getSlots(); i++) if (!upgrades.getStackInSlot(i).isEmpty()) list.add(upgrades.getStackInSlot(i).copy());
+        return list;
+    }
+
+    /** How many of this card (same item and components) are installed. */
+    public int installedCount(ItemStack card) {
+        int total = 0;
+        for (int i = 0; i < upgrades.getSlots(); i++) {
+            ItemStack stack = upgrades.getStackInSlot(i);
+            if (ItemStack.isSameItemSameComponents(stack, card.copyWithCount(stack.getCount()))) total += stack.getCount();
+        }
+        return total;
     }
 
     private boolean anyEffect(java.util.function.Predicate<UpgradeEffect> test) {
@@ -1429,7 +1723,10 @@ public class FarmBlockEntity extends BlockEntity {
         }
         boolean voidOverflow = anyEffect(UpgradeEffect::voidsOverflow);
         cyclesDone++;
-        for (ItemStack drop : drops) itemsMade += drop.getCount();
+        long madeNow = 0;
+        for (ItemStack drop : drops) madeNow += drop.getCount();
+        itemsMade += madeNow;
+        awardStats(server, madeNow);
         for (ItemStack drop : drops) {
             ItemStack rest = outputs.insertItem(drop, false);
             if (!rest.isEmpty() && !voidOverflow) Containers.dropItemStack(server, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, rest);
@@ -1516,8 +1813,10 @@ public class FarmBlockEntity extends BlockEntity {
     }
 
     private void breakTool() {
+        rememberBrokenTool(getTool());
         toolSlot.setStackInSlot(0, ItemStack.EMPTY);
         level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.ITEM_BREAK.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.8F + level.getRandom().nextFloat() * 0.4F);
+        if (restockPending) tryRestock();
     }
 
     /** True if this farm's recipe wears out the tool (as opposed to a toolless recipe, which uses up its inputs). */
@@ -1553,6 +1852,9 @@ public class FarmBlockEntity extends BlockEntity {
         FarmRecipe r = recipe.value();
         int[] assigned = r.assignInputs(inputSlots());
         if (assigned != null) {
+            if (anyEffect(UpgradeEffect::feedsInputs)) {
+                for (int i = 0; i < assigned.length; i++) feedOwed[assigned[i]] = inputs.getStackInSlot(assigned[i]).copy();
+            }
             for (int i = 0; i < assigned.length; i++) {
                 // A Liquid Farm leaves the empty bucket behind when its liquid is used up.
                 var remainder = kind == FarmKind.LIQUID ? inputs.getStackInSlot(assigned[i]).getItem().getCraftingRemainder() : null;
@@ -1581,7 +1883,7 @@ public class FarmBlockEntity extends BlockEntity {
     public void dropContents() {
         if (level == null) return;
         if (keepContents && level.getGameTime() - keepContentsAt <= 2) return;
-        for (ItemStackHandler handler : List.of(inputs, toolSlot, outputs, upgrades, press, catalysts)) {
+        for (ItemStackHandler handler : List.of(inputs, toolSlot, outputs, upgrades, press, catalysts, bottler)) {
             for (int i = 0; i < handler.getSlots(); i++) {
                 Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), handler.getStackInSlot(i));
             }
@@ -1599,6 +1901,7 @@ public class FarmBlockEntity extends BlockEntity {
         upgrades.serialize(tag.child("Upgrades"));
         press.serialize(tag.child("Press"));
         catalysts.serialize(tag.child("Catalysts"));
+        bottler.serialize(tag.child("Bottler"));
         tag.putIntArray("CatalystOwners", catalystOwner);
         tag.putDouble("ToolWear", toolWear);
         tag.putLong("Energy", energy);
@@ -1608,6 +1911,13 @@ public class FarmBlockEntity extends BlockEntity {
             tag.putInt("FluidAmount", fluidAmount);
         }
         tag.putLong("Timer", timer);
+        tag.putInt("Pulses", pulses);
+        tag.putInt("FuelBurn", fuelBurn);
+        tag.putBoolean("RestockPending", restockPending);
+        tag.putString("RestockItem", restockItem);
+        tag.putString("RestockTag", restockTag);
+        tag.putInt("RestockRank", restockRank);
+        for (int i = 0; i < feedOwed.length; i++) if (!feedOwed[i].isEmpty()) tag.store("FeedOwed" + i, ItemStack.OPTIONAL_CODEC, feedOwed[i]);
         tag.putLong("OperatingTicks", operatingTicks);
         tag.putLong("CyclesDone", cyclesDone);
         tag.putLong("ItemsMade", itemsMade);
@@ -1645,6 +1955,8 @@ public class FarmBlockEntity extends BlockEntity {
         press.deserialize(tag.childOrEmpty("Press"));
         catalysts.deserialize(tag.childOrEmpty("Catalysts"));
         if (catalysts.getSlots() < UPGRADE_SLOTS) catalysts.setSize(UPGRADE_SLOTS);
+        bottler.deserialize(tag.childOrEmpty("Bottler"));
+        if (bottler.getSlots() < 2) bottler.setSize(2);
         int[] savedOwners = tag.getIntArray("CatalystOwners").orElse(new int[0]);
         if (savedOwners.length == UPGRADE_SLOTS) {
             System.arraycopy(savedOwners, 0, catalystOwner, 0, UPGRADE_SLOTS);
@@ -1660,6 +1972,13 @@ public class FarmBlockEntity extends BlockEntity {
         fluidId = fluidAmount > 0 ? net.minecraft.resources.Identifier.tryParse(tag.getStringOr("FluidId", "")) : null;
         if (fluidId == null) fluidAmount = 0;
         timer = tag.getLongOr("Timer", 0);
+        pulses = tag.getIntOr("Pulses", 0);
+        fuelBurn = tag.getIntOr("FuelBurn", 0);
+        restockPending = tag.getBooleanOr("RestockPending", false);
+        restockItem = tag.getStringOr("RestockItem", "");
+        restockTag = tag.getStringOr("RestockTag", "");
+        restockRank = tag.getIntOr("RestockRank", 0);
+        for (int i = 0; i < feedOwed.length; i++) feedOwed[i] = tag.read("FeedOwed" + i, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         operatingTicks = tag.getLongOr("OperatingTicks", 0);
         cyclesDone = tag.getLongOr("CyclesDone", 0);
         itemsMade = tag.getLongOr("ItemsMade", 0);
@@ -1678,9 +1997,9 @@ public class FarmBlockEntity extends BlockEntity {
         recipeDirty = true;
     }
 
-    /** Xp, Filter and side settings (saved to disk, carried in a Silk Touch pickup and copied by the Memory Card). */
-    private record Settings(int xp, List<Integer> sides, java.util.Map<String, List<String>> blocked, List<String> craft, java.util.Map<String, String> variants) {
-        static final Settings EMPTY = new Settings(0, List.of(), java.util.Map.of(), List.of(), java.util.Map.of());
+    /** Xp, Filter, side and redstone settings (saved to disk, carried in a Silk Touch pickup and copied by the Memory Card). */
+    private record Settings(int xp, List<Integer> sides, java.util.Map<String, List<String>> blocked, List<String> craft, java.util.Map<String, String> variants, int redstone) {
+        static final Settings EMPTY = new Settings(0, List.of(), java.util.Map.of(), List.of(), java.util.Map.of(), 0);
         static final com.mojang.serialization.Codec<Settings> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
                 com.mojang.serialization.Codec.INT.optionalFieldOf("xp", 0).forGetter(Settings::xp),
                 com.mojang.serialization.Codec.INT.listOf().optionalFieldOf("sides", List.of()).forGetter(Settings::sides),
@@ -1688,7 +2007,8 @@ public class FarmBlockEntity extends BlockEntity {
                         .optionalFieldOf("blocked", java.util.Map.of()).forGetter(Settings::blocked),
                 com.mojang.serialization.Codec.STRING.listOf().optionalFieldOf("craft", List.of()).forGetter(Settings::craft),
                 com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.STRING)
-                        .optionalFieldOf("variants", java.util.Map.of()).forGetter(Settings::variants)
+                        .optionalFieldOf("variants", java.util.Map.of()).forGetter(Settings::variants),
+                com.mojang.serialization.Codec.INT.optionalFieldOf("redstone", 0).forGetter(Settings::redstone)
         ).apply(i, Settings::new));
     }
 
@@ -1705,11 +2025,12 @@ public class FarmBlockEntity extends BlockEntity {
         for (var id : craftTargets) craft.add(id.toString());
         java.util.Map<String, String> variants = new java.util.HashMap<>();
         for (var entry : variantChoice.entrySet()) variants.put(entry.getKey().toString(), entry.getValue().toString());
-        return new Settings(withXp ? xp : 0, sides, blocked, craft, variants);
+        return new Settings(withXp ? xp : 0, sides, blocked, craft, variants, redstoneMode);
     }
 
     private void applySettings(Settings s) {
         xp = s.xp();
+        redstoneMode = (byte) Math.max(0, Math.min(RS_MODES - 1, s.redstone()));
         for (int i = 0; i < 6; i++) sideModes[i] = i < s.sides().size() ? (byte) (s.sides().get(i) & 3) : SIDE_BOTH;
         craftTargets.clear();
         for (String item : s.craft()) {
@@ -1738,7 +2059,7 @@ public class FarmBlockEntity extends BlockEntity {
     // ---- Silk Touch pickup: contents travel in the item ----
 
     private List<ItemStackHandler> allHandlers() {
-        return List.of(inputs, toolSlot, outputs, upgrades, press, catalysts);
+        return List.of(inputs, toolSlot, outputs, upgrades, press, catalysts, bottler);
     }
 
     private FarmContents snapshot() {
@@ -1818,7 +2139,7 @@ public class FarmBlockEntity extends BlockEntity {
 
     @Override
     public void removeComponentsFromTag(ValueOutput tag) {
-        for (String key : new String[]{"Inputs", "Tool", "Outputs", "Upgrades", "Catalysts", "CatalystOwners", "OperatingTicks", "Color", "Energy", "FluidId", "FluidAmount", "Settings", "VariantSources"}) tag.discard(key);
+        for (String key : new String[]{"Inputs", "Tool", "Outputs", "Upgrades", "Catalysts", "Bottler", "CatalystOwners", "OperatingTicks", "Color", "Energy", "FluidId", "FluidAmount", "Settings", "VariantSources", "Pulses", "FuelBurn", "RestockPending", "RestockItem", "RestockTag", "RestockRank", "FeedOwed0", "FeedOwed1", "FeedOwed2"}) tag.discard(key);
     }
 
     @Override

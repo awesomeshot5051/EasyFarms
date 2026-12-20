@@ -66,6 +66,32 @@ public class FabricPlatform implements IPlatform {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack extractItem(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+                                                          net.minecraft.core.Direction side, java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int max) {
+        var storage = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, pos, side);
+        if (storage == null || max <= 0) return net.minecraft.world.item.ItemStack.EMPTY;
+        try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            for (var view : storage) {
+                if (view.isResourceBlank() || view.getAmount() <= 0) continue;
+                var variant = view.getResource();
+                if (!filter.test(variant.toStack(1))) continue;
+                long taken = storage.extract(variant, Math.min(max, view.getAmount()), tx);
+                if (taken > 0) {
+                    tx.commit();
+                    return variant.toStack((int) taken);
+                }
+            }
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int burnTime(net.minecraft.server.level.ServerLevel level, net.minecraft.world.item.ItemStack stack) {
+        return stack.isEmpty() ? 0 : level.fuelValues().burnDuration(stack);
+    }
+
+    @Override
     public int insertFluid(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side,
                            Identifier fluid, int millibuckets) {
         var storage = net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(level, pos, side);

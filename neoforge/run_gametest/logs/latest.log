@@ -1,0 +1,495 @@
+[16Dec2026 11:30:36.694] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 45ms
+[16Dec2026 11:30:36.703] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 13.0.0 (DEDICATED_SERVER in DEV)
+[16Dec2026 11:30:36.703] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: /mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/run_gametest
+[16Dec2026 11:30:36.737] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 108) in 14ms
+[16Dec2026 11:30:36.737] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[16Dec2026 11:30:36.738] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/13.0.0/ffb56e6a27fdaef76c8e70b3f1a679bd0eece2a4/earlydisplay-13.0.0.jar
+[16Dec2026 11:30:36.738] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/13.0.0/172f9e53ad657b575a09c6b67fb97f86ee01347b/loader-13.0.0.jar
+[16Dec2026 11:30:36.740] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Not loading early display in headless mode.
+[16Dec2026 11:30:36.767] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[16Dec2026 11:30:36.828] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates easy_farms%%/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/classes/java/main:easy_farms%%/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/resources/main:easy_farms%%/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/classes/java/gametest:easy_farms%%/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/resources/gametest from env
+[16Dec2026 11:30:36.897] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[16Dec2026 11:30:36.898] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Easy Farms 4.0.0 (easy_farms)
+		Jade 26.4.2+neoforge (jade)
+		Just Enough Items 32.5.0.10 (jei)
+		MezzConfig 0.7.3 (mezz_config)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.34-beta (neoforge)
+[16Dec2026 11:30:37.092] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=SERVER
+[16Dec2026 11:30:37.115] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[16Dec2026 11:30:37.115] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar > net.neoforged.neoforge-coremods-26.4.0.34-beta.jar
+[16Dec2026 11:30:37.175] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
+ - easy_farms (composite(folder(/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/classes/java/main), folder(/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/resources/main), folder(/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/classes/java/gametest)))
+ - jade (jar(/home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/maven.modrinth/jade/26.4.2+neoforge/77a3a2b7b52373b9dfe1351f3f25c5470e1eca92/jade-26.4.2+neoforge.jar))
+ - jei (jar(/home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/mezz.jei/jei-26.4-neoforge/32.5.0.10/607185574b8234e141e086a307f6c6ca4f204f41/jei-26.4-neoforge-32.5.0.10.jar))
+ - mezz_config (jar(/home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.mezzdev.config/mezz_config-26.4-neoforge/0.7.3/e2b93a177d3c85c5a7e16419f29a0be759d65d66/mezz_config-26.4-neoforge-0.7.3.jar))
+ - minecraft (composite(filtered(jar(/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/moddev/artifacts/minecraft-patched-26.4.0.34-beta.jar)), filtered(jar(/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/build/moddev/artifacts/minecraft-patched-26.4.0.34-beta.jar))))
+ - mixinextras.neoforge (jar(/home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(/home/awesomeshot5051/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+[16Dec2026 11:30:37.182] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 13ms
+[16Dec2026 11:30:37.409] [main/INFO] [net.minecraft.gametest.framework.GameTestMainUtil/]: Running GameTestMain with cwd '/mnt/Data/CustomMods/Minecraft/MinecraftMods/EasyFarmsMultiloader/neoforge/run_gametest', universe path 'gametestserver'
+[16Dec2026 11:30:37.424] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[16Dec2026 11:30:39.956] [modloading-worker-3/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.4.0.34-beta, for MC 26.4
+[16Dec2026 11:30:40.103] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.VersionChecker/]: No mods enabled for version check
+[16Dec2026 11:30:40.115] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: Start loading plugin from Easy Farms: com.awesomeshot5051.easyfarms.compat.jade.EasyFarmsJadePlugin
+[16Dec2026 11:30:40.115] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: com.awesomeshot5051.easyfarms.compat.jade.EasyFarmsJadePlugin loaded: 230.6 μs
+[16Dec2026 11:30:40.116] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: Start loading plugin from Jade: snownee.jade.addon.access.AccessibilityPlugin
+[16Dec2026 11:30:40.116] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: snownee.jade.addon.access.AccessibilityPlugin loaded: 1.180 μs
+[16Dec2026 11:30:40.116] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: Start loading plugin from Jade: snownee.jade.addon.core.CorePlugin
+[16Dec2026 11:30:40.117] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: snownee.jade.addon.core.CorePlugin loaded: 573.4 μs
+[16Dec2026 11:30:40.118] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: Start loading plugin from Jade: snownee.jade.addon.debug.DebugPlugin
+[16Dec2026 11:30:40.118] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: snownee.jade.addon.debug.DebugPlugin loaded: 284.5 μs
+[16Dec2026 11:30:40.118] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: Start loading plugin from Jade: snownee.jade.addon.universal.UniversalPlugin
+[16Dec2026 11:30:40.121] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: snownee.jade.addon.universal.UniversalPlugin loaded: 2.462 ms
+[16Dec2026 11:30:40.121] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: Start loading plugin from Jade: snownee.jade.addon.vanilla.VanillaPlugin
+[16Dec2026 11:30:40.123] [modloading-sync-worker/INFO] [snownee.jade.Jade/]: snownee.jade.addon.vanilla.VanillaPlugin loaded: 1.564 ms
+[16Dec2026 11:30:40.819] [Worker-Main-24/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1939 advancements
+[16Dec2026 11:30:40.917] [main/INFO] [net.neoforged.neoforge.common.crafting.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[16Dec2026 11:30:40.937] [main/INFO] [snownee.jade.Jade/]: LootTableMineableCollector took 1.683 ms
+[16Dec2026 11:30:41.071] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Selecting global world spawn...
+[16Dec2026 11:30:41.258] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 0 persistent chunks...
+[16Dec2026 11:30:41.258] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Preparing spawn area: 100%
+[16Dec2026 11:30:41.258] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Time elapsed: 187 ms
+[16Dec2026 11:30:41.263] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: Started game test server
+[16Dec2026 11:30:41.279] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[16Dec2026 11:30:41.345] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: 23 tests are now running at position 1748541, 4, 2175937!
+[16Dec2026 11:30:41.631] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestRunner/]: Running test environment 'easy_farms:default' batch 0 (22 tests)...
+[16Dec2026 11:30:41.857] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Easy Farms: 1 problem(s) found
+[16Dec2026 11:30:41.857] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - recipe ResourceKey[minecraft:recipe / easy_farms:resource_farm/stone]: same inputs and tool as another resource_farm recipe
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Farm tiers (6):
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:wood: rank 0, speed /1.0, priority 0
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:stone: rank 1, speed /10.0, priority 0
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:iron: rank 2, speed /15.0, priority 0
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:gold: rank 3, speed /20.0, priority 0
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:diamond: rank 4, speed /25.0, priority 0
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:netherite: rank 5, speed /30.0, priority 0
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Upgrade cards (19):
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:auto_export ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:capacity ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:chunk_loader ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:crafting ([resource, plant, mob])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:eco ([resource, plant, mob])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:efficiency ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:experience ([mob, resource, plant])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:filter ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:infinity ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:inscriber ([resource])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:lucky ([resource, plant])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:nether ([plant, mob])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:plunder ([mob])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:powered ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:redstone ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:smelter ([resource])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:speed ([plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:void ([resource, plant, mob, liquid])
+[16Dec2026 11:30:41.859] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - easy_farms:yield ([resource, plant, mob])
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Farm recipes: 289
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:liquid_farm/honey]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:liquid_farm/lava]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:liquid_farm/milk]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:liquid_farm/water]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/blaze]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/chicken]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/cod]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/cow]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/creeper]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/drowned]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/elder_guardian]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/enderman]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/evoker]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/frostbite]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/ghast]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/glow_squid]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/goat]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/guardian]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/hoglin]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/horse]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/illusioner]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/iron]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/magma_cube]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/mooshroom]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/parrot]
+[16Dec2026 11:30:41.860] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  ... and 264 more (see latest.log)
+[16Dec2026 11:30:41.860] [Server thread/INFO] [com.awesomeshot5051.easyfarms.EasyFarms/]: Easy Farms command output:
+ResourceKey[minecraft:recipe / easy_farms:liquid_farm/honey]
+ResourceKey[minecraft:recipe / easy_farms:liquid_farm/lava]
+ResourceKey[minecraft:recipe / easy_farms:liquid_farm/milk]
+ResourceKey[minecraft:recipe / easy_farms:liquid_farm/water]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/blaze]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/chicken]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/cod]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/cow]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/creeper]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/drowned]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/elder_guardian]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/enderman]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/evoker]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/frostbite]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/ghast]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/glow_squid]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/goat]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/guardian]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/hoglin]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/horse]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/illusioner]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/iron]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/magma_cube]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/mooshroom]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/parrot]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/phantom]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/pig]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/piglin]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/pillager]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/pufferfish]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/rabbit]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/ravager]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/salmon]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/sheep]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/shulker]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/skeleton]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/slime]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/snow_golem]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/spider]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/squid]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/strider]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/tropical_fish]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/turtle]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/vindicator]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/warden]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/witch]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/wither]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/wither_skeleton]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/zoglin]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/zombie]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/zombified_piglin]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/acacia]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/allium]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/azalea]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/azure]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/bamboo]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/beetroot]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/berry]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/birch]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/carrot]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/cgrass]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/cherry]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/chorus]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/coco]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/cornflower]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/crimson]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/daisy]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/dandelion]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/dark_oak]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/gcarrot]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/jungle]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/kelp]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/leaf]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/lilac]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/lily]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/mangrove]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/melon]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/mushroom]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/nether_wart]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/oak]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/orange]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/orchid]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/pad]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/peony]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/pink]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/poplar]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/poppy]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/potato]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/pumpkin]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/red]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/red_shrub]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/rose]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/spruce]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/sugar]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/sunflower]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/vine]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/warped]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/wheat]
+ResourceKey[minecraft:recipe / easy_farms:plant_farm/white]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/andesite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/amethyst_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/blue_ice]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/bone_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/brain_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/brittle_ice]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/bubble_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/budding_amethyst]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/calcite_pillar]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_cinnabar]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_deepslate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_nether_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_packed_ice]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_polished_blackstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_quartz_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_red_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_resin_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_soulshale]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_stone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_sulfur]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_tuff]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/chiseled_tuff_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cinnabar]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cinnabar_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/coal_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/coarse_dirt]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cobbled_deepslate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cobblestone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/copper_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/copper_bulb]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/copper_grate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cracked_deepslate_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cracked_deepslate_tiles]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cracked_nether_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cracked_polished_blackstone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cracked_stone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/crimson_nylium]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/crying_obsidian]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cut_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cut_red_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/cut_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dark_prismarine]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dead_brain_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dead_bubble_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dead_fire_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dead_horn_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dead_tube_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/deepslate_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/deepslate_tiles]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/diamond_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dried_kelp_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/dripstone_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/emerald_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/end_stone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/exposed_chiseled_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/exposed_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/exposed_copper_bulb]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/exposed_copper_grate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/exposed_cut_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/fire_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/gilded_blackstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/gold_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/hay_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/horn_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/ice]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/iron_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/lapis_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/magma_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/moss_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/mossy_cobblestone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/mossy_stone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/mud_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/muddy_mangrove_roots]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/mycelium]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/nether_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/nether_wart_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/netherite_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/oxidized_chiseled_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/oxidized_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/oxidized_copper_bulb]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/oxidized_copper_grate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/oxidized_cut_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/packed_ice]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/packed_ice_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/packed_mud]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/pale_moss_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/podzol]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_andesite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_basalt]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_blackstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_blackstone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_calcite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_calcite_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_cinnabar]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_deepslate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_diorite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_granite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_sulfur]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/polished_tuff]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/prismarine]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/prismarine_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/purpur_pillar]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/quartz_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/quartz_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/quartz_pillar]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/raw_copper_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/raw_gold_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/raw_iron_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/red_nether_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/red_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/redstone_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/resin_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/rooted_dirt]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/sculk]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/sculk_vein]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/shroomlight]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/smooth_basalt]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/smooth_quartz]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/smooth_red_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/smooth_sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/smooth_stone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/snow_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/sponge]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/stone_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/sulfur]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/sulfur_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/terracotta]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/tube_coral_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/tuff_bricks]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/warped_nylium]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/warped_wart_block]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/weathered_chiseled_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/weathered_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/weathered_copper_bulb]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/weathered_copper_grate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/weathered_cut_copper]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/auto/wet_sponge]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/basalt]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/blackstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/calcite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/clay]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/coal_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/cobblestone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/concrete]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/concrete_powder]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/copper_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_coal_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_copper_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_diamond_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_emerald_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_gold_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_iron_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_lapis_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/deepslate_redstone_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/diamond_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/diorite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/dirt]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/emerald_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/end_stone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/fishing]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/glowstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/gold_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/granite]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/grass]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/gravel]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/ice_crystal]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/icicle]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/iron_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/lapis_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/mud]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/nether_gold_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/nether_quartz_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/netherite_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/netherrack]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/obsidian]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/purpur]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/red_sand]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/redstone_ore]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/sand]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/sandstone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/snow]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/soul_sand]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/soul_soil]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/stone]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/terracotta]
+ResourceKey[minecraft:recipe / easy_farms:resource_farm/tuff]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Farm recipes (mob): 47
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/blaze]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/chicken]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/cod]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/cow]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/creeper]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/drowned]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/elder_guardian]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/enderman]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/evoker]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/frostbite]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/ghast]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/glow_squid]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/goat]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/guardian]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/hoglin]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/horse]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/illusioner]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/iron]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/magma_cube]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/mooshroom]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/parrot]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/phantom]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/pig]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/piglin]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  - ResourceKey[minecraft:recipe / easy_farms:mob_farm/pillager]
+[16Dec2026 11:30:41.861] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat:  ... and 22 more (see latest.log)
+[16Dec2026 11:30:41.861] [Server thread/INFO] [com.awesomeshot5051.easyfarms.EasyFarms/]: Easy Farms command output:
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/blaze]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/chicken]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/cod]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/cow]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/creeper]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/drowned]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/elder_guardian]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/enderman]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/evoker]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/frostbite]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/ghast]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/glow_squid]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/goat]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/guardian]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/hoglin]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/horse]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/illusioner]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/iron]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/magma_cube]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/mooshroom]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/parrot]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/phantom]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/pig]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/piglin]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/pillager]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/pufferfish]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/rabbit]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/ravager]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/salmon]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/sheep]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/shulker]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/skeleton]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/slime]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/snow_golem]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/spider]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/squid]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/strider]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/tropical_fish]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/turtle]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/vindicator]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/warden]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/witch]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/wither]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/wither_skeleton]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/zoglin]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/zombie]
+ResourceKey[minecraft:recipe / easy_farms:mob_farm/zombified_piglin]
+[16Dec2026 11:30:41.865] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestRunner/]: Running test environment 'minecraft:default' batch 0 (1 tests)...
+[16Dec2026 11:30:41.882] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: [++++++++++++++++++++++ ]
+[16Dec2026 11:30:41.887] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: [+++++++++++++++++++++++]
+[16Dec2026 11:30:41.887] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: ========= 23 GAME TESTS COMPLETE IN 541.2 ms ======================
+[16Dec2026 11:30:41.887] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: All 23 required tests passed :)
+[16Dec2026 11:30:41.887] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: ====================================================
+[16Dec2026 11:30:41.892] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[16Dec2026 11:30:41.892] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[16Dec2026 11:30:41.892] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[16Dec2026 11:30:41.943] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[16Dec2026 11:30:52.271] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[16Dec2026 11:30:52.282] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[16Dec2026 11:30:52.394] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: Game test server shutting down

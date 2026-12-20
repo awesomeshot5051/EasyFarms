@@ -10,8 +10,9 @@
   "max_count": 3,
   "restrictions": [
     {
-      "requires": [
-        "easy_farms:powered"
+      "requires_any": [
+        "easy_farms:powered",
+        "easy_farms:fuel"
       ]
     }
   ],

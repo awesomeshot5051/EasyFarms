@@ -57,6 +57,21 @@ public final class UpgradeRules {
                 return Component.translatable("gui.easy_farms.restriction.requires_block_below",
                         net.minecraft.network.chat.ComponentUtils.formatList(names, Component.literal(", ")));
             }
+            if (!r.requiresAny().isEmpty()) {
+                boolean any = false;
+                for (Identifier required : r.requiresAny()) {
+                    for (FarmUpgrade other : requirePeers) any |= required.equals(FarmUpgrade.id(ctx.access(), other));
+                }
+                if (!any) {
+                    List<Component> names = new ArrayList<>();
+                    for (Identifier required : r.requiresAny()) {
+                        FarmUpgrade needed = FarmUpgrade.byId(ctx.access(), required);
+                        names.add(needed != null ? needed.displayName() : Component.literal(required.toString()));
+                    }
+                    return Component.translatable("gui.easy_farms.restriction.requires_any",
+                            net.minecraft.network.chat.ComponentUtils.formatList(names, Component.literal(" / ")));
+                }
+            }
             for (Identifier required : r.requires()) {
                 boolean present = false;
                 for (FarmUpgrade other : requirePeers) present |= required.equals(FarmUpgrade.id(ctx.access(), other));
@@ -120,6 +135,7 @@ public final class UpgradeRules {
 
     /** An item id as its name, or a {@code #tag} as written. */
     public static Component itemName(String scope) {
+        if (scope.equals(UpgradeEffects.Fuel.FUEL_SLOT)) return Component.translatable("gui.easy_farms.any_fuel");
         if (scope.startsWith("#")) return Component.literal(scope);
         Identifier id = Identifier.tryParse(scope);
         return id == null ? Component.literal(scope)

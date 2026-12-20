@@ -23,6 +23,8 @@ import com.awesomeshot5051.easyfarms.util.ItemStackHandler;
 /** Main farm GUI: three input slots, the tool slot, four take-only output slots, and a button to the Upgrades screen. */
 public class FarmMenu extends AbstractContainerMenu {
     public static final int INPUT_X = 52, INPUT_Y = 20, OUTPUT_Y = 51;
+    /** The Potion Bottler side screen, right of the farm screen (slot positions relative to the farm screen). */
+    public static final int BOTTLER_X = 176 + 4 + 6, BOTTLER_Y = 5 + 24, BOTTLER_OUT_Y = 5 + 58;
     private static final int TOOL_SLOT = FarmBlockEntity.INPUTS;
     private final int firstPlayer;
     private final FarmKind kind;
@@ -68,7 +70,40 @@ public class FarmMenu extends AbstractContainerMenu {
                 }
             });
         }
-        this.firstPlayer = FarmBlockEntity.INPUTS + 1 + outputSlots;
+        // The Potion Bottler card's side screen (to the right of the farm screen): glass bottles, gunpowder, then the four bottled potions.
+        int bottlerSlots = 0;
+        if (kind == FarmKind.LIQUID) {
+            ItemStackHandler bottler = farm != null ? farm.bottlerSlots() : new ItemStackHandler(2);
+            for (int i = 0; i < 2; i++) {
+                final int index = i;
+                addSlot(new HandlerSlot(bottler, i, BOTTLER_X + i * 18, BOTTLER_Y) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return stack.is(index == 0 ? net.minecraft.world.item.Items.GLASS_BOTTLE : net.minecraft.world.item.Items.GUNPOWDER);
+                    }
+
+                    @Override
+                    public boolean isActive() {
+                        return bottlerActive();
+                    }
+                });
+            }
+            for (int i = 0; i < FarmBlockEntity.OUTPUTS; i++) {
+                addSlot(new HandlerSlot(outputs, i, BOTTLER_X + i * 18, BOTTLER_OUT_Y) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return false;
+                    }
+
+                    @Override
+                    public boolean isActive() {
+                        return bottlerActive();
+                    }
+                });
+            }
+            bottlerSlots = 2 + FarmBlockEntity.OUTPUTS;
+        }
+        this.firstPlayer = FarmBlockEntity.INPUTS + 1 + outputSlots + bottlerSlots;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 82 + row * 18));
         }
@@ -95,12 +130,17 @@ public class FarmMenu extends AbstractContainerMenu {
                     case 13 -> farm.fluidCapacity() & 0xFFFF;
                     case 14 -> farm.fluidId() == null ? -1 : net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(
                             net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(farm.fluidId()));
-                    case 15 -> (farm.hasFilterCard() ? 1 : 0) | (farm.hasExportCard() ? 2 : 0) | (farm.showsXp() ? 4 : 0) | (farm.hasCraftingCard() ? 8 : 0) | (farm.hasVariantCard() ? 16 : 0);
+                    case 15 -> (farm.hasFilterCard() ? 1 : 0) | (farm.hasExportCard() ? 2 : 0) | (farm.showsXp() ? 4 : 0) | (farm.hasCraftingCard() ? 8 : 0) | (farm.hasVariantCard() ? 16 : 0) | (farm.hasRedstoneModes() ? 32 : 0) | (farm.hasBottlerCard() ? 64 : 0);
                     case 16 -> farm.packedSideModes();
                     case 17 -> Math.min(32767, farm.xp());
                     case 18 -> (farm.fluidAmount() >> 16) & 0xFFFF;
                     case 19 -> (farm.fluidCapacity() >> 16) & 0xFFFF;
                     case 20 -> farm.blockReason();
+                    case 21 -> farm.redstoneMode() | (farm.pulses() << 2);
+                    case 22 -> (int) (farm.cyclesDone() & 0xFFFF);
+                    case 23 -> (int) ((Math.min(farm.cyclesDone(), 0x7FFFFFFFL) >> 16) & 0xFFFF);
+                    case 24 -> (int) (farm.itemsMade() & 0xFFFF);
+                    case 25 -> (int) ((Math.min(farm.itemsMade(), 0x7FFFFFFFL) >> 16) & 0xFFFF);
                     default -> farm.environmentOk() ? 1 : 0;
                 };
             }
@@ -111,9 +151,9 @@ public class FarmMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 21;
+                return 26;
             }
-        } : new SimpleContainerData(21);
+        } : new SimpleContainerData(26);
         addDataSlots(data);
     }
 
@@ -243,6 +283,40 @@ public class FarmMenu extends AbstractContainerMenu {
         return (data.get(15) & 4) != 0;
     }
 
+    /** True while a Potion Bottler card is installed: the side screen with the bottle, gunpowder and potion slots is shown. */
+    public boolean bottlerActive() {
+        return kind == FarmKind.LIQUID && (data.get(15) & 64) != 0;
+    }
+
+    /** Index in {@link #slots} of the bottle slot (+0), gunpowder slot (+1) and the four potion slots (+2..+5). */
+    public int firstBottlerSlot() {
+        return FarmBlockEntity.INPUTS + 1;
+    }
+
+    /** True while a Redstone card is installed (the redstone mode button is shown). */
+    public boolean hasRedstoneModes() {
+        return (data.get(15) & 32) != 0;
+    }
+
+    /** The Redstone card's mode: 0 works while powered, 1 while unpowered, 2 one cycle per pulse. */
+    public int redstoneMode() {
+        return data.get(21) & 3;
+    }
+
+    public int pulses() {
+        return data.get(21) >> 2;
+    }
+
+    /** Finished cycles since the farm was placed (the Statistics pop-out). */
+    public long cyclesDone() {
+        return (data.get(22) & 0xFFFFL) | ((data.get(23) & 0xFFFFL) << 16);
+    }
+
+    /** Items the farm has made since it was placed. */
+    public long itemsMade() {
+        return (data.get(24) & 0xFFFFL) | ((data.get(25) & 0xFFFFL) << 16);
+    }
+
     /** True while a Crafting card is installed (its button is shown). */
     public boolean hasCraftingCard() {
         return (data.get(15) & 8) != 0;
@@ -282,6 +356,10 @@ public class FarmMenu extends AbstractContainerMenu {
             farm.collectXp(player);
             return true;
         }
+        if (button == 11 && farm != null && farm.hasRedstoneModes()) {
+            farm.cycleRedstoneMode();
+            return true;
+        }
         if (button == 10 && farm != null && farm.hasCraftingCard() && player instanceof ServerPlayer server) {
             MenuOpener.openCrafting(server, pos, farm, Component.translatable("gui.easy_farms.crafting"));
             return true;
@@ -310,7 +388,8 @@ public class FarmMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, firstPlayer, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             // Try the tool slot first (it only accepts tier tools), then the inputs.
-            if (!moveItemStackTo(stack, TOOL_SLOT, TOOL_SLOT + 1, false) && !moveItemStackTo(stack, 0, FarmBlockEntity.INPUTS, false)) return ItemStack.EMPTY;
+            boolean toBottler = bottlerActive() && moveItemStackTo(stack, firstBottlerSlot(), firstBottlerSlot() + 2, false);
+            if (!toBottler && !moveItemStackTo(stack, TOOL_SLOT, TOOL_SLOT + 1, false) && !moveItemStackTo(stack, 0, FarmBlockEntity.INPUTS, false)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();

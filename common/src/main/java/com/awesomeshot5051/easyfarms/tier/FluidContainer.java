@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 
 import java.util.Optional;
 
@@ -27,9 +28,11 @@ import java.util.Optional;
  * @param amount  millibuckets one container takes from the tank
  * @param texture optional block texture for a virtual fluid (e.g. easy_farms:block/honey_still)
  * @param tint    RGB the texture is multiplied with
+ * @param potion  optional potion id (e.g. minecraft:healing): the fluid is that potion, {@code filled} is the potion item (minecraft:potion)
+ *                made with it, and the tank is tinted with the potion's colour. The Potion Bottler card makes splash potions from it too.
  */
 public record FluidContainer(Identifier fluid, Identifier empty, Identifier filled, int amount,
-                             Optional<Identifier> texture, int tint) {
+                             Optional<Identifier> texture, int tint, Optional<Identifier> potion) {
     public static final ResourceKey<Registry<FluidContainer>> REGISTRY_KEY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(EasyFarms.MODID, "fluid_container"));
 
@@ -39,7 +42,8 @@ public record FluidContainer(Identifier fluid, Identifier empty, Identifier fill
             Identifier.CODEC.fieldOf("filled").forGetter(FluidContainer::filled),
             Codec.intRange(1, 100000).optionalFieldOf("amount", 1000).forGetter(FluidContainer::amount),
             Identifier.CODEC.optionalFieldOf("texture").forGetter(FluidContainer::texture),
-            Codec.INT.optionalFieldOf("tint", 0xFFFFFF).forGetter(FluidContainer::tint)
+            Codec.INT.optionalFieldOf("tint", 0xFFFFFF).forGetter(FluidContainer::tint),
+            Identifier.CODEC.optionalFieldOf("potion").forGetter(FluidContainer::potion)
     ).apply(i, FluidContainer::new));
 
     /** The container that fills {@code held} with this fluid, or null. */
@@ -70,7 +74,25 @@ public record FluidContainer(Identifier fluid, Identifier empty, Identifier fill
     }
 
     public ItemStack filledStack() {
-        Item item = BuiltInRegistries.ITEM.getValue(filled);
-        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+        return filledStack(BuiltInRegistries.ITEM.getValue(filled));
+    }
+
+    /** The filled item; for a potion fluid {@code item} may be a different potion item (a splash potion) holding the same potion. */
+    public ItemStack filledStack(Item item) {
+        if (item == Items.AIR) return ItemStack.EMPTY;
+        if (potion.isPresent()) {
+            var holder = BuiltInRegistries.POTION.get(potion.get());
+            return holder.isEmpty() ? ItemStack.EMPTY : PotionContents.createItemStack(item, holder.get());
+        }
+        return new ItemStack(item);
+    }
+
+    /** The colour of a potion fluid (the potion's), or the JSON tint for any other fluid. */
+    public int color() {
+        if (potion.isPresent()) {
+            var holder = BuiltInRegistries.POTION.get(potion.get());
+            if (holder.isPresent()) return new PotionContents(holder.get()).getColor() & 0xFFFFFF;
+        }
+        return tint;
     }
 }

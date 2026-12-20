@@ -1,0 +1,7 @@
+{
+  "fluid": "minecraft:water",
+  "empty": "minecraft:glass_bottle",
+  "filled": "minecraft:potion",
+  "potion": "minecraft:water",
+  "amount": 250
+}

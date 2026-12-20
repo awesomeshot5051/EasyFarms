@@ -1,0 +1,18 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:input_feed",
+  "name": "Input Feed Card",
+  "description": "When a recipe without a tool uses up its input items, the farm takes the same items again from a container next to it. Needs the items to be in that container.",
+  "kinds": [
+    "resource",
+    "plant",
+    "mob",
+    "liquid"
+  ],
+  "requires": "any",
+  "effects": [
+    {
+      "type": "easy_farms:input_feed"
+    }
+  ]
+}

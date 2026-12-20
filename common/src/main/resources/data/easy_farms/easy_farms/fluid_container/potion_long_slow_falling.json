@@ -1,0 +1,8 @@
+{
+  "fluid": "easy_farms:potion_long_slow_falling",
+  "empty": "minecraft:glass_bottle",
+  "filled": "minecraft:potion",
+  "potion": "minecraft:long_slow_falling",
+  "amount": 250,
+  "texture": "minecraft:block/water_still"
+}

@@ -51,6 +51,12 @@ public class EasyFarmsJeiPlugin implements IModPlugin {
     static final java.util.Set<net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>> VARIANT_RECIPES = new java.util.HashSet<>();
 
     private static IJeiRuntime runtime;
+
+    /** True while JEI's ingredient list is on screen (the farm screen then moves left to make room). */
+    public static boolean listDisplayed() {
+        IJeiRuntime rt = runtime;
+        return rt != null && rt.getIngredientListOverlay().isListDisplayed();
+    }
     /** Secret recipes (the Wither farm) are registered but hidden until the player discovers them. */
     private static final Map<FarmKind, List<RecipeHolder<FarmRecipe>>> SECRETS = new EnumMap<>(FarmKind.class);
 

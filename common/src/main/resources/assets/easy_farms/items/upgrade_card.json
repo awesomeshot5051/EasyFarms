@@ -1,6 +1,76 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "easy_farms:item/upgrade_card"
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "easy_farms:card",
+    "cases": [
+      {
+        "when": "easy_farms:lucky",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_lucky"
+        }
+      },
+      {
+        "when": "easy_farms:plunder",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_plunder"
+        }
+      },
+      {
+        "when": "easy_farms:yield",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_yield"
+        }
+      },
+      {
+        "when": "easy_farms:eco",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_eco"
+        }
+      },
+      {
+        "when": "easy_farms:tool_restock",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_tool_restock"
+        }
+      },
+      {
+        "when": "easy_farms:input_feed",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_input_feed"
+        }
+      },
+      {
+        "when": "easy_farms:fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_fuel"
+        }
+      },
+      {
+        "when": "easy_farms:potion_bottler",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_potion_bottler"
+        }
+      },
+      {
+        "when": "easy_farms:ae2_importer",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easy_farms:item/card_ae2_importer"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "easy_farms:item/upgrade_card"
+    }
   }
 }
