@@ -4,6 +4,41 @@ This is the changelog for the `26.4` branch (Minecraft 26.4, NeoForge 26.4.0.34-
 Versions are listed newest first, each with its commit and date.
 
 
+## 5.0.0
+
+### New
+- **Redstone modes.** The Redstone card gets a button on the farm screen (right edge, under the xp button) that cycles *works while powered*
+  (the old behaviour, still the default), *works while NOT powered* and *one cycle per redstone pulse* (rising edges queue up to 16 cycles).
+  The mode is saved with the farm, shows in the card's tooltip and is copied by the Memory Card.
+- **Tool Restock card** (`easy_farms:tool_restock`): when the tool breaks, the same item, or any tool of the same kind and at least the same
+  tier, is taken from a container next to the farm. A tool you remove by hand is not replaced. Needs a new loader hook,
+  `IPlatform.extractItem`, implemented on NeoForge and Fabric.
+- **Input Feed card** (`easy_farms:input_feed`): when a recipe without a tool uses up its inputs, the same items are taken again from a container next to the farm.
+- **Fuel card** (`easy_farms:fuel`): works like the Powered card (diamond-tool speed, toolless recipes 4x faster, Efficiency cards stretch it) but burns furnace fuel kept in a catalyst slot instead of using energy. The Efficiency card now accepts the Powered *or* the Fuel card (new restriction field `requires_any`). Fuel burns only
+  while the farm works. Cannot be combined with the Powered card. The loader's own fuel API is used (`IPlatform.burnTime`), so other mods' fuels count.
+- **Potions.** The Liquid Farm brews all vanilla potions as virtual fluids using vanilla's own brewing steps (`tools/make_potion_data.py` copies them from
+  `PotionBrewing` and generates the 63 recipes and the `fluid_container` files). A recipe's inputs are the starting potion item, the brewing ingredient and a
+  brewing stand. Recipe inputs can now name a potion (`"potion": "minecraft:awkward"` next to a `minecraft:potion` ingredient). A glass bottle fills from the tank by hand. Potion stages are named *I* / *II* / *(Extended)* in the tank, tooltips and recipe lists (vanilla gives them all the same name), and the recipe browser merges only the recipes that make the same potion. A test compared all 63 recipes against the game's own brewing recipes, in both directions. The **Potion Bottler card** (`easy_farms:potion_bottler`) fills bottles
+  by itself: it adds a side screen to the right of the farm screen with a bottle slot, a gunpowder slot (splash potions) and four potion slots, each with a hint icon and tooltip. `fluid_container` has a new optional `potion` field.
+- **Recipe browser.** A book button on every farm screen opens a searchable list of that farm's recipes with inputs, tool, time, requirements and drops.
+- **Statistics.** A Statistics pop-out on the farm screen, and two custom statistics in the game's Statistics screen (*Items farmed*, *Farm cycles
+  finished*), credited to the player who last opened the farm.
+- New hooks for effect authors: `onServerTick`, `catalystItems`, `controlsRedstone`, `feedsInputs`, `outOfFuel`. Cards can now ask for catalyst slots without `convert_drops`.
+- **Card textures:** every built-in datapack card (Lucky, Plunder, Yield, Eco, Tool Restock, Input Feed, Fuel, Potion Bottler and the AE2 importer) has its own
+  texture, matching the registered cards (`tools/make_card_textures.py`). The blank `upgrade_card` item picks the texture from its card id, so only cards from
+  addons keep the generic look.
+- Bottled potions get a base output stack of 16 on a Liquid Farm.
+- Guide book: entries for the recipe browser, the new cards, potions and the updated Redstone and Memory Card cards.
+
+### Fixes
+- **Memory Card:** sneak-click never reached the farm (vanilla skips a block's use when you sneak with an item, and the farm only allowed cards and dyes
+  through), so nothing could be copied. It now also copies the farm's upgrade cards; pasting installs the ones you carry and says how many were missing.
+  Sneak-use in the air clears the card.
+
+### Housekeeping
+- README: the version table now matches the real versions (it said 3.2.0 and 3.3.0), the 4.0 cards (Lucky, Plunder, Yield, Eco) are in the card and crafting
+  tables, and the 5.0 features are documented.
+
 ## 4.0.0
 
 ### Minecraft 26.4

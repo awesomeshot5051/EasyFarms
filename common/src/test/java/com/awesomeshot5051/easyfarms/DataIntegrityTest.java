@@ -221,7 +221,9 @@ class DataIntegrityTest {
                 List<String> one = new ArrayList<>();
                 ingredientIds(in.getAsJsonObject().get("ingredient"), one);
                 java.util.Collections.sort(one);
-                ids.add(String.join(",", one));
+                // a potion input is told apart by which potion it holds (water bottle, awkward, healing...), not only by the item
+                String potion = in.getAsJsonObject().has("potion") ? "@" + in.getAsJsonObject().get("potion").getAsString() : "";
+                ids.add(String.join(",", one) + potion);
             }
             String key = o.get("type").getAsString() + "|" + (o.has("tool") ? o.get("tool").getAsString() : "-") + "|" + String.join("|", ids);
             String previous = seen.put(key, rel(f));

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "CFC",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:coal",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "easy_farms:upgrade_card",
+    "count": 1,
+    "components": {
+      "easy_farms:card": "easy_farms:fuel"
+    }
+  }
+}

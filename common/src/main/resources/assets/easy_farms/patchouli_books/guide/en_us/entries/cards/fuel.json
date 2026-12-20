@@ -1,0 +1,19 @@
+{
+  "name": "Fuel Card",
+  "category": "easy_farms:cards",
+  "icon": "easy_farms:upgrade_card",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Farms$(): all.$(br2)Runs the farm on $(item)furnace fuel$() instead of energy, so no energy mod is needed. Install the card and put any fuel in its slot on the $(item)Catalysts screen$(); hoppers can feed it through the back of the farm."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "One fuel item burns for its furnace burn time of $(item)working$() ticks (a farm that is idle or paused uses none). While it burns the farm works at $(item)diamond tool$() speed, exactly like the Powered card, and recipes with no tool run 4 times as fast. $(item)Efficiency$() cards make the fuel last longer. Without fuel the farm waits and says so."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A lava bucket leaves an empty bucket behind. The Fuel card cannot be used with the Powered card."
+    }
+  ]
+}

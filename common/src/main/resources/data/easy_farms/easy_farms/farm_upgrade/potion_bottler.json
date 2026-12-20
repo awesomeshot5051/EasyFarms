@@ -1,0 +1,15 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:potion_bottler",
+  "name": "Potion Bottler Card",
+  "description": "Fills glass bottles from a potion in the Liquid Farm's tank. A Potion Bottler screen opens to the right of the farm screen: put glass bottles in its first slot, and gunpowder in the second to make splash potions. The potions come out in the four slots below.",
+  "kinds": [
+    "liquid"
+  ],
+  "requires": "any",
+  "effects": [
+    {
+      "type": "easy_farms:potion_bottler"
+    }
+  ]
+}

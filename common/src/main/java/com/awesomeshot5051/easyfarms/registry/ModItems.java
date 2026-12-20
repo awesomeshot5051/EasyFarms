@@ -29,8 +29,8 @@ public class ModItems {
     /** Crafts the farm's outputs into the targets set on its screen, using the crafting grids from datapacks and mods. */
     public static final Supplier<Item> CRAFTING_UPGRADE = card("crafting_upgrade");
     public static final Supplier<Item> EXPERIENCE_UPGRADE = card("experience_upgrade");
-    /** Copies a farm's side and filter settings (sneak-click) and pastes them onto another farm (click). */
-    public static final Supplier<Item> MEMORY_CARD = Services.PLATFORM.registerItem("memory_card", p -> new Item(p.stacksTo(1)));
+    /** Copies a farm's settings and cards (sneak-click) and pastes them onto another farm (click). */
+    public static final Supplier<Item> MEMORY_CARD = Services.PLATFORM.registerItem("memory_card", p -> new MemoryCardItem(p.stacksTo(1)));
     /** New in EasyFarms: with this installed, the recipe's input items are never used up. */
     public static final Supplier<Item> INFINITY_UPGRADE = card("infinity_upgrade");
 

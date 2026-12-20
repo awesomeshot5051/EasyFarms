@@ -58,5 +58,6 @@ public class EasyFarmsFabric implements ModInitializer {
         // Dispensers recolour farms: dispensing is a component on the item in 26.4, so every dye gets the extra behaviour.
         net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(context ->
                 context.modify(FarmEvents::isDye, (components, lookup, item) -> FarmEvents.patchDyeDispensing(components)));
+        com.awesomeshot5051.easyfarms.registry.ModStats.bootstrap();
     }
 }

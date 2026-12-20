@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(thing)Farms$(): all.$(br2)The farm only works while it has a $(item)redstone signal$().$(br2)Use it to switch a farm on and off with a lever or a circuit.$(br2)$(thing)Ingredients$(): 6 redstone dust, 2 observers, 1 lever."
+      "text": "$(thing)Farms$(): all.$(br2)Adds a $(item)redstone$() button on the right of the farm screen that cycles what the signal does: the farm works $(item)while powered$() (the default), works $(item)while NOT powered$(), or runs $(item)one cycle for every redstone pulse$() (up to 16 pulses wait). The mode is saved with the farm and copied by the Memory Card.$(br2)$(thing)Ingredients$(): 6 redstone dust, 2 observers, 1 lever."
     },
     {
       "type": "patchouli:crafting",

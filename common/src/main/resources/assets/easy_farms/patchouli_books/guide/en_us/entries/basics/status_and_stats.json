@@ -5,11 +5,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Hover the progress bar in a farm's screen to see what it is doing. If the farm has a recipe but is not working, the tooltip says why: $(item)wrong environment$(), $(item)paused$() (no redstone signal with a Redstone Upgrade, or not enough energy), $(item)output slots full$(), or the $(item)fluid$() the recipe needs is missing."
+      "text": "Hover the progress bar in a farm's screen to see what it is doing. If the farm has a recipe but is not working, the tooltip says why: $(item)wrong environment$(), $(item)paused$() (the Redstone Upgrade's mode says wait, or not enough energy), $(item)out of fuel$() (Fuel card), $(item)output slots full$(), or the $(item)fluid$() the recipe needs is missing."
     },
     {
       "type": "patchouli:text",
-      "text": "Jade and The One Probe show the same reasons, and how many items the farm has made in how many cycles since it was placed."
+      "text": "Jade and The One Probe show the same reasons, and how many items the farm has made in how many cycles since it was placed.$(br2)The $(item)Statistics$() arrow on the left of the farm screen opens a pop-out with the farm's cycles, items made, average per cycle, items per minute and the days left on its tool or inputs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The farms also add two entries to the game's own $(item)Statistics$() screen (General tab): $(thing)Items farmed$() and $(thing)Farm cycles finished$(), credited to the player who last opened the farm."
     }
   ]
 }

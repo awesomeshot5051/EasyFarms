@@ -309,8 +309,15 @@ def build_basics():
         "Farmland is what the Plant Farm shows for crops that need it.",
     ]))
     entry("basics", "status_and_stats", "Status and Statistics", "minecraft:clock", prose([
-        "Hover the progress bar in a farm's screen to see what it is doing. If the farm has a recipe but is not working, the tooltip says why: $(item)wrong environment$(), $(item)paused$() (no redstone signal with a Redstone Upgrade, or not enough energy), $(item)output slots full$(), or the $(item)fluid$() the recipe needs is missing.",
+        "Hover the progress bar in a farm's screen to see what it is doing. If the farm has a recipe but is not working, the tooltip says why: $(item)wrong environment$(), $(item)paused$() (the Redstone Upgrade's mode says wait, or not enough energy), $(item)out of fuel$() (Fuel card), $(item)output slots full$(), or the $(item)fluid$() the recipe needs is missing.",
         "Jade and The One Probe show the same reasons, and how many items the farm has made in how many cycles since it was placed.",
+        "The $(item)Statistics$() arrow on the left of the farm screen opens a pop-out with the farm's cycles, items made, average per cycle, items per minute and the days left on its tool or inputs.",
+        "The farms also add two entries to the game's own $(item)Statistics$() screen (General tab): $(thing)Items farmed$() and $(thing)Farm cycles finished$(), credited to the player who last opened the farm.",
+    ]))
+    entry("basics", "recipe_browser", "Recipe Browser", "minecraft:book", prose([
+        "No JEI or EMI? The $(item)book$() arrow on the left of every farm screen opens the $(item)Recipe Browser$().",
+        "The list on the left shows every recipe of that farm. Type in the search box to find a recipe by what it makes, or by something that goes in. Scroll the list with the mouse wheel.",
+        "Click a recipe to see its inputs, tool and the minimum tool tier, how long it takes, where the farm has to stand, and every drop with its count and chance (hover an item). Items that can be several things cycle once a second.",
     ]))
     entry("basics", "commands", "Commands", "minecraft:command_block", prose([
         "For server owners and pack authors (permission level 2):",
@@ -360,7 +367,7 @@ def build_cards():
         "Modpacks and other mods can add more cards: any item can become a card with a bit of data, and the same screens show them.",
     ]))
     entry("cards", "redstone", "Redstone Upgrade", f"{NS}:redstone_upgrade", [
-        text_page("$(thing)Farms$(): all.$(br2)The farm only works while it has a $(item)redstone signal$().$(br2)Use it to switch a farm on and off with a lever or a circuit.$(br2)$(thing)Ingredients$(): 6 redstone dust, 2 observers, 1 lever."),
+        text_page("$(thing)Farms$(): all.$(br2)Adds a $(item)redstone$() button on the right of the farm screen that cycles what the signal does: the farm works $(item)while powered$() (the default), works $(item)while NOT powered$(), or runs $(item)one cycle for every redstone pulse$() (up to 16 pulses wait). The mode is saved with the farm and copied by the Memory Card.$(br2)$(thing)Ingredients$(): 6 redstone dust, 2 observers, 1 lever."),
         recipe_pages(f"{NS}:redstone_upgrade"),
     ])
     entry("cards", "smelter", "Smelter Upgrade", f"{NS}:smelter_upgrade", [
@@ -412,7 +419,7 @@ def build_cards():
         recipe_pages(f"{NS}:experience_upgrade"),
     ])
     entry("cards", "memory_card", "Memory Card", f"{NS}:memory_card", [
-        text_page("$(thing)Sneak-click$() a farm with the card to $(item)copy$() its side settings (Auto-Export) and its filter lists. $(thing)Click$() another farm to $(item)paste$() them. Experience is never copied."),
+        text_page("$(thing)Sneak-click$() a farm with the card to $(item)copy$() it: the redstone mode, the side settings (Auto-Export), the filter lists, the crafting targets, the variant choices and the $(item)upgrade cards$() it holds. $(thing)Click$() another farm to $(item)paste$() all of it. Pasting installs the cards the farm lacks from your inventory (creative mode needs none) and tells you how many were missing. Items in the slots and stored experience are never copied. Sneak-use the card in the air to clear it."),
         recipe_pages(f"{NS}:memory_card"),
     ])
     entry("cards", "inscriber", "Inscriber Upgrade", f"{NS}:inscriber_upgrade", [
@@ -427,6 +434,22 @@ def build_cards():
         "$(thing)Yield$(): every cycle makes half as many items again; a fraction is a chance for one more.",
         "$(thing)Eco$(): cycles take twice as long, but the tool and the inputs last four times as long. Speed cards and the Efficiency, Sharpness and Lure enchantments work at half their multiplier (a x8 Speed card becomes x4; Efficiency's x2 becomes x1, so it does nothing).",
         "Each is crafted with a ring of eight items around one centre item; hover the card in a recipe viewer to see it.",
+    ]))
+    entry("cards", "automation_cards", "Tool Restock and Input Feed", f"{NS}:upgrade_card", prose([
+        "Two cards that take items from a chest, barrel or any storage next to the farm (faces set to Off in the Sides panel are skipped).",
+        "$(thing)Tool Restock$(): when the farm's tool breaks, the same item (or any tool of the same kind and at least the same tier) is taken from the container and put in the tool slot at once. A tool you take out by hand is not replaced. Farms: Resource, Plant, Mob.",
+        "$(thing)Input Feed$(): recipes with no tool use up their input items after their lifetime. With this card the farm takes the same items again from the container, so a Plant or Mob farm keeps going. Farms: all.",
+        "Crafted with a ring of eight items around one centre item; hover the card in a recipe viewer.",
+    ]))
+    entry("cards", "fuel", "Fuel Card", f"{NS}:upgrade_card", prose([
+        "$(thing)Farms$(): all.$(br2)Runs the farm on $(item)furnace fuel$() instead of energy, so no energy mod is needed. Install the card and put any fuel in its slot on the $(item)Catalysts screen$(); hoppers can feed it through the back of the farm.",
+        "One fuel item burns for its furnace burn time of $(item)working$() ticks (a farm that is idle or paused uses none). While it burns the farm works at $(item)diamond tool$() speed, exactly like the Powered card, and recipes with no tool run 4 times as fast. $(item)Efficiency$() cards make the fuel last longer. Without fuel the farm waits and says so.",
+        "A lava bucket leaves an empty bucket behind. The Fuel card cannot be used with the Powered card.",
+    ]))
+    entry("cards", "potions", "Potions and the Bottler", "minecraft:potion", prose([
+        "The $(item)Liquid Farm$() brews every vanilla potion as a fluid, with vanilla's own brewing recipes. Put the $(item)potion$() you start from (a water bottle, an awkward potion...), the $(item)brewing ingredient$() and a $(item)brewing stand$() in the three inputs, and the tank fills with 1000 mB of the result each cycle. Water + nether wart makes awkward, awkward + golden carrot makes night vision, night vision + redstone makes the long version, and so on. The recipe viewers list every step.",
+        "A tank of potion fills glass bottles: right-click the farm with a bottle (250 mB each), or install the $(item)Potion Bottler$() card.",
+        "While the Potion Bottler card is installed, a $(item)side screen$() opens to the right of the farm screen: a slot for $(item)glass bottles$() and one for $(item)gunpowder$() on top (hover them for what they do), and four slots for the bottled potions below. It fills one bottle every half second. Bottled potions do not stack in vanilla, but these slots hold 16 each (Capacity cards double that); a hopper can feed the top slots through the back of the farm and empty the potion slots. With gunpowder in its slot every bottle becomes a $(item)splash potion$() and uses one gunpowder. Taking the card out drops what was in the screen.",
     ]))
     entry("cards", "side_modes", "Side Modes", f"{NS}:auto_export_upgrade", prose([
         "With the $(item)Auto-Export Upgrade$(), the farm screen gets a side panel: each face of the farm can be set to $(item)input$(), $(item)output$() or $(item)off$().",
@@ -563,7 +586,8 @@ def build_recipes():
 
     # ---------------------------------------------------------------- liquid farm
     category("liquid_recipes", "Liquid Farm Recipes", "The fluids the Liquid Farm makes.", "minecraft:water_bucket", 6)
-    liquids = sorted(load_recipes("liquid"), key=lambda r: r["_id"])
+    # the ~45 potion recipes are explained in the Potions entry (key ingredient + nether wart / redstone / glowstone dust): keep them off this list
+    liquids = sorted((r for r in load_recipes("liquid") if not r["_id"].startswith("potion_")), key=lambda r: r["_id"])
     if liquids:
         blocks = [recipe_block(r, item_name(r["fluid"]["fluid"])) for r in liquids]
         entry("liquid_recipes", "liquids", "Liquids", "minecraft:water_bucket", [text_page(t) for t in pack(blocks)])

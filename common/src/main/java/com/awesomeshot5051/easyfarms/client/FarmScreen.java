@@ -21,9 +21,15 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     private static final int ENERGY_X = 132, ENERGY_Y = 19, ENERGY_W = 14, ENERGY_H = 49;
     /** Liquid Farm tank bar, where the output slots would be. */
     private static final int TANK_X = 52, TANK_Y = 51, TANK_W = 72, TANK_H = 16;
+    /** The Potion Bottler side screen, right of the farm screen. */
+    private static final int BOTTLER_PANEL_X = 176 + 2, BOTTLER_PANEL_Y = 5, BOTTLER_PANEL_W = 82, BOTTLER_PANEL_H = 90;
     private static final int ENERGY_COLOR = 0xFFD02828;
 
-    private ArrowButton catalystButton, filterButton, sideButton, craftingButton, variantButton;
+    private ArrowButton catalystButton, filterButton, sideButton, craftingButton, variantButton, statsButton;
+    private IconButton redstoneButton;
+    /** The Statistics pop-out (left of the screen): cycles, items and the farm's rate. */
+    private boolean statsPanelOpen;
+    private static final int STATS_H = 78;
     private net.minecraft.client.gui.components.Button xpButton;
     /** Auto-Export card: the side panel (a pop-out left of the screen) is open. */
     private boolean sidePanelOpen;
@@ -43,9 +49,26 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         inventoryLabelY = imageHeight - 96 + 3;
     }
 
+    /** How far the screen is moved left for JEI's list (0 while the list is hidden or there is room anyway). */
+    private int jeiShift;
+
+    /**
+     * JEI's ingredient list takes the space right of the screen. While it shows, the farm screen moves left until about 170 pixels are free on its
+     * right (more with the Potion Bottler side screen), and moves back when the list goes away. Never further than the left edge of the window.
+     */
+    private int wantedJeiShift() {
+        if (!JeiBridge.listDisplayed()) return 0;
+        int extraRight = menu.bottlerActive() ? BOTTLER_PANEL_X + BOTTLER_PANEL_W - imageWidth + 4 : 0;
+        int centered = (width - imageWidth) / 2;
+        int free = width - (centered + imageWidth + extraRight);
+        return Math.max(0, Math.min(170 - free, centered - 20));
+    }
+
     @Override
     protected void init() {
         super.init();
+        jeiShift = wantedJeiShift();
+        leftPos -= jeiShift;
         // Top right corner: opens the Upgrades screen.
         addRenderableWidget(new ArrowButton(leftPos + imageWidth - 20, topPos + 5, Component.translatable("gui.easy_farms.upgrades"),
                 b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0)));
@@ -64,7 +87,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         sideButton = addRenderableWidget(new ArrowButton(leftPos - 16, topPos + 5, Component.translatable("gui.easy_farms.sides"),
                 b -> {
                     sidePanelOpen = !sidePanelOpen;
-                    if (sidePanelOpen) variantPanelOpen = false;
+                    if (sidePanelOpen) { variantPanelOpen = false; statsPanelOpen = false; }
                 }));
         // Left edge, under the sides button, only with a Crafting card: the screen that sets what the farm crafts.
         craftingButton = addRenderableWidget(new ArrowButton(leftPos - 16, topPos + 21, Component.translatable("gui.easy_farms.crafting"),
@@ -74,8 +97,20 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
                 b -> {
                     variantPanelOpen = !variantPanelOpen;
                     // The Sides panel is on the same edge: only one is open at a time.
-                    if (variantPanelOpen) sidePanelOpen = false;
+                    if (variantPanelOpen) { sidePanelOpen = false; statsPanelOpen = false; }
                 }));
+        // Left edge, always there: the farm's statistics.
+        statsButton = addRenderableWidget(new ArrowButton(leftPos - 16, topPos + 53, Component.translatable("gui.easy_farms.stats.title"),
+                b -> {
+                    statsPanelOpen = !statsPanelOpen;
+                    if (statsPanelOpen) { sidePanelOpen = false; variantPanelOpen = false; }
+                }));
+        // Left edge, always there: the in-game recipe browser (for players without JEI or EMI).
+        addRenderableWidget(new IconButton(leftPos - 16, topPos + 69, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK),
+                Component.translatable("gui.easy_farms.recipes"), b -> minecraft.gui.setScreen(new RecipeBrowserScreen(this, menu.kind()))));
+        // Under the xp button, only with a Redstone card: cycles what the redstone signal does.
+        redstoneButton = addRenderableWidget(new IconButton(leftPos + imageWidth - 20, topPos + 69, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE),
+                Component.translatable("gui.easy_farms.redstone"), b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 11)));
         updateCardWidgets();
     }
 
@@ -90,6 +125,15 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
             xpButton.setVisible(menu.hasExperienceCard());
             xpButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.easy_farms.collect_xp", menu.xp())));
         }
+        if (redstoneButton != null) {
+            redstoneButton.setVisible(menu.hasRedstoneModes());
+            int mode = menu.redstoneMode();
+            redstoneButton.setDot(mode == 1 ? 0xFF3070FF : mode == 2 ? 0xFFFFD030 : 0xFFFF3030);
+            Component text = Component.translatable("gui.easy_farms.redstone.mode." + mode);
+            if (mode == 2) text = Component.translatable("gui.easy_farms.redstone.pending", text, menu.pulses());
+            redstoneButton.setTooltipText(Component.empty().append(Component.translatable("gui.easy_farms.redstone")).append("\n").append(text)
+                    .append("\n").append(Component.translatable("gui.easy_farms.redstone.click").withStyle(net.minecraft.ChatFormatting.GRAY)));
+        }
         if (sideButton != null) sideButton.setVisible(menu.hasExportCard());
         if (!menu.hasExportCard()) sidePanelOpen = false;
     }
@@ -97,6 +141,10 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (wantedJeiShift() != jeiShift) {
+            rebuildWidgets();   // init() again, at the new position (the menu and the open pop-outs stay as they are)
+            return;
+        }
         updateCardWidgets();
     }
 
@@ -282,6 +330,66 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         if (menu.powered()) drawEnergy(g);
         if (sidePanelOpen) drawSidePanel(g);
         if (variantPanelOpen) drawVariantPanel(g);
+        if (statsPanelOpen) drawStatsPanel(g);
+        if (menu.bottlerActive()) drawBottlerPanel(g);
+    }
+
+    /** The Potion Bottler card's side screen: bottle and gunpowder slots on top (with a faint icon of what goes in), the bottled potions below. */
+    private void drawBottlerPanel(GuiGraphicsExtractor g) {
+        int x = leftPos + BOTTLER_PANEL_X, y = topPos + BOTTLER_PANEL_Y;
+        g.fill(x, y, x + BOTTLER_PANEL_W, y + BOTTLER_PANEL_H, 0xFF373737);
+        g.fill(x + 1, y + 1, x + BOTTLER_PANEL_W - 1, y + BOTTLER_PANEL_H - 1, 0xFFC6C6C6);
+        g.text(font, Component.translatable("gui.easy_farms.bottler"), x + 5, y + 5, 0xFF404040, false);
+        int first = menu.firstBottlerSlot();
+        net.minecraft.world.item.ItemStack[] icons = {new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GUNPOWDER)};
+        for (int i = 0; i < 6; i++) {
+            var slot = menu.slots.get(first + i);
+            int sx = leftPos + slot.x, sy = topPos + slot.y;
+            g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0xFF373737);
+            g.fill(sx, sy, sx + 16, sy + 16, 0xFF8B8B8B);
+            if (i < 2 && !slot.hasItem()) {
+                g.item(icons[i], sx, sy);
+                g.fill(sx, sy, sx + 16, sy + 16, 0xA08B8B8B);   // fades the icon: it is a hint, not an item
+            }
+        }
+        g.text(font, Component.translatable("gui.easy_farms.bottler.potions"), x + 5, y + 50, 0xFF404040, false);
+    }
+
+    /** The statistics pop-out: finished cycles, items made, the average per cycle and the rate at the current cycle time. */
+    private void drawStatsPanel(GuiGraphicsExtractor g) {
+        int x = leftPos - 16 - statsWidth(), y = topPos + 5;
+        g.fill(x, y, x + statsWidth(), y + STATS_H, 0xFF373737);
+        g.fill(x + 1, y + 1, x + statsWidth() - 1, y + STATS_H - 1, 0xFFC6C6C6);
+        g.text(font, Component.translatable("gui.easy_farms.stats.title"), x + 5, y + 4, 0xFF404040, false);
+        long cycles = menu.cyclesDone(), items = menu.itemsMade();
+        double avg = cycles == 0 ? 0 : (double) items / cycles;
+        // menu.cycle() is the (scaled) cycle length: only meaningful while a recipe runs
+        String perMin = menu.running() && menu.cycle() > 0 ? String.format(java.util.Locale.ROOT, "%.1f", avg * 1200.0 / Math.max(1, menu.cycle())) : "-";
+        String[] lines = {
+                Component.translatable("gui.easy_farms.stats.cycles", cycles).getString(),
+                Component.translatable("gui.easy_farms.stats.items", items).getString(),
+                Component.translatable("gui.easy_farms.stats.average", String.format(java.util.Locale.ROOT, "%.2f", avg)).getString(),
+                Component.translatable("gui.easy_farms.stats.rate", perMin).getString(),
+                Component.translatable(menu.usesTool() ? "gui.easy_farms.stats.tool_days" : "gui.easy_farms.stats.input_days",
+                        menu.infinite() ? "\u221e" : Integer.toString(menu.daysLeft())).getString()};
+        for (int i = 0; i < lines.length; i++) g.text(font, lines[i], x + 5, y + 18 + i * 11, 0xFF404040, false);
+    }
+
+    /** The pop-out is as wide as its longest line (translations differ), so no text runs off the box. */
+    private int statsWidth() {
+        long cycles = menu.cyclesDone(), items = menu.itemsMade();
+        String[] lines = {
+                Component.translatable("gui.easy_farms.stats.title").getString(),
+                Component.translatable("gui.easy_farms.stats.cycles", cycles).getString(),
+                Component.translatable("gui.easy_farms.stats.items", items).getString(),
+                Component.translatable("gui.easy_farms.stats.average", "000.00").getString(),
+                Component.translatable("gui.easy_farms.stats.rate", "0000.0").getString(),
+                Component.translatable("gui.easy_farms.stats.tool_days", "999").getString(),
+                Component.translatable("gui.easy_farms.stats.input_days", "999").getString()};
+        int widest = 0;
+        for (String line : lines) widest = Math.max(widest, font.width(line));
+        return Math.max(118, widest + 14);
     }
 
     /** Red fill rising from the bottom; no colour at all when empty. The value is written along the bar. */
@@ -302,18 +410,18 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
 
     /** The tank bar: the fluid's own still texture tiled over the filled part, nothing when empty. */
     private void drawTank(GuiGraphicsExtractor g) {
-        int x = leftPos + TANK_X, y = topPos + TANK_Y;
+        int x = leftPos + TANK_X, y = topPos + TANK_Y, h = TANK_H;
         // Hide the output slot backgrounds the shared texture draws here.
-        g.fill(leftPos + TANK_X - 1, topPos + TANK_Y - 1, leftPos + TANK_X + TANK_W + 1, topPos + TANK_Y + TANK_H + 1, 0xFFC6C6C6);
-        frame(g, x, y, TANK_W, TANK_H);
+        g.fill(leftPos + TANK_X - 1, y - 1, leftPos + TANK_X + TANK_W + 1, y + h + 1, 0xFFC6C6C6);
+        frame(g, x, y, TANK_W, h);
         var fluid = menu.fluidKey();
         int amount = menu.fluidAmount();
         if (fluid != null && amount > 0 && FluidTint.known(fluid)) {
             int filled = Math.max(1, (TANK_W - 2) * Math.min(amount, menu.fluidCapacity()) / menu.fluidCapacity());
-            drawFluid(g, fluid, x + 1, y + 1, filled, TANK_H - 2);
+            drawFluid(g, fluid, x + 1, y + 1, filled, h - 2);
         }
         Component text = Component.translatable("gui.easy_farms.fluid_amount", amount);
-        g.text(font, text, x + (TANK_W - font.width(text)) / 2, y + (TANK_H - 8) / 2, 0xFFFFFFFF, true);
+        g.text(font, text, x + (TANK_W - font.width(text)) / 2, y + (h - 8) / 2, 0xFFFFFFFF, true);
     }
 
     private void drawFluid(GuiGraphicsExtractor g, net.minecraft.resources.Identifier fluid, int x, int y, int w, int h) {
@@ -346,6 +454,17 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     public void extractRenderState(GuiGraphicsExtractor g) {
         super.extractRenderState(g);
         int mouseX = g.mouseX(), mouseY = g.mouseY();
+        var hoveredWidget = getHoveredSlot();
+        net.minecraft.world.inventory.Slot hoveredSlot = hoveredWidget == null ? null : hoveredWidget.slot();
+        if (menu.bottlerActive() && hoveredSlot != null && !hoveredSlot.hasItem()) {
+            int index = menu.slots.indexOf(hoveredSlot) - menu.firstBottlerSlot();
+            if (index == 0 || index == 1) {
+                g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.easy_farms.bottler." + (index == 0 ? "bottles" : "gunpowder")),
+                        Component.translatable("gui.easy_farms.bottler." + (index == 0 ? "bottles.hint" : "gunpowder.hint")).withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+            } else if (index >= 2 && index < 6) {
+                g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.easy_farms.bottler.potion_slot")), mouseX, mouseY);
+            }
+        }
         int hoveredVariant = variantAt(mouseX, mouseY);
         if (hoveredVariant >= 0) {
             g.setTooltipForNextFrame(font, new net.minecraft.world.item.ItemStack(variantList.get(hoveredVariant)), mouseX, mouseY);
@@ -374,6 +493,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
                     : menu.blockReason() == 2 ? Component.translatable("gui.easy_farms.blocked.paused")
                     : menu.blockReason() == 3 ? Component.translatable("gui.easy_farms.blocked.output_full")
                     : menu.blockReason() == 4 ? Component.translatable("gui.easy_farms.blocked.no_fluid")
+                    : menu.blockReason() == 5 ? Component.translatable("gui.easy_farms.blocked.no_fuel")
                     : Component.translatable("gui.easy_farms.progress", menu.cycle() == 0 ? 0 : 100 * menu.progress() / menu.cycle());
             Component lifetime = menu.usesTool()
                     ? (menu.infinite() ? Component.translatable("gui.easy_farms.tool_infinite") : Component.translatable("gui.easy_farms.tool_days", menu.daysLeft()))

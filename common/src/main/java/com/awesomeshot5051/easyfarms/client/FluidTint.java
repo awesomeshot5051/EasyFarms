@@ -40,7 +40,7 @@ public final class FluidTint {
     public static int tint(net.minecraft.resources.Identifier id) {
         if (!net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(id)) {
             var container = virtual(id);
-            return container == null ? 0xFFFFFF : container.tint();
+            return container == null ? 0xFFFFFF : container.color();
         }
         return of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(id));
     }
@@ -52,6 +52,20 @@ public final class FluidTint {
 
     public static Component name(net.minecraft.resources.Identifier id) {
         if (net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(id)) return name(net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(id));
+        var container = virtual(id);
+        if (container != null && container.potion().isPresent()) {
+            // Vanilla gives Healing, Strong Healing and Long Night Vision the same name; the stages are told apart here: "Potion of Healing I" / "II", "(Extended)".
+            Component base = container.filledStack().getHoverName();
+            String path = container.potion().get().getPath();
+            if (path.startsWith("strong_")) return Component.translatable("gui.easy_farms.potion.strong", base);
+            if (path.startsWith("long_")) return Component.translatable("gui.easy_farms.potion.long", base);
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null && com.awesomeshot5051.easyfarms.tier.FluidContainer.of(level.registryAccess(),
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace(), "potion_strong_" + path)) != null) {
+                return Component.translatable("gui.easy_farms.potion.base", base);
+            }
+            return base;
+        }
         return Component.translatable("fluid." + id.getNamespace() + "." + id.getPath());
     }
 

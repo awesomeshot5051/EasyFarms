@@ -80,6 +80,7 @@ public final class EasyFarms {
         UpgradeEffects.init();
         com.awesomeshot5051.easyfarms.crafting.CraftingGridTypes.init();
         ModTriggers.init();
+        com.awesomeshot5051.easyfarms.registry.ModStats.init();
         ModRecipes.init();
         ModMenus.init();
         Services.PLATFORM.register(Registries.DISPENSE_BEHAVIOR_TYPE, "dye_farm", () -> com.awesomeshot5051.easyfarms.events.FarmEvents.DYE_CODEC);
