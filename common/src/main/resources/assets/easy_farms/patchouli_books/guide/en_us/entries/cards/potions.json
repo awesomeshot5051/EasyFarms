@@ -1,0 +1,19 @@
+{
+  "name": "Potions and the Bottler",
+  "category": "easy_farms:cards",
+  "icon": "minecraft:potion",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Liquid Farm$() brews every vanilla potion as a fluid, with vanilla's own brewing recipes. Put the $(item)potion$() you start from (a water bottle, an awkward potion...), the $(item)brewing ingredient$() and a $(item)brewing stand$() in the three inputs, and the tank fills with 1000 mB of the result each cycle. Water + nether wart makes awkward, awkward + golden carrot makes night vision, night vision + redstone makes the long version, and so on. The recipe viewers list every step."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A tank of potion fills glass bottles: right-click the farm with a bottle (250 mB each), or install the $(item)Potion Bottler$() card."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "While the Potion Bottler card is installed, a $(item)side screen$() opens to the right of the farm screen: a slot for $(item)glass bottles$() and one for $(item)gunpowder$() on top (hover them for what they do), and four slots for the bottled potions below. It fills one bottle every half second. Bottled potions do not stack in vanilla, but these slots hold 16 each (Capacity cards double that); a hopper can feed the top slots through the back of the farm and empty the potion slots. With gunpowder in its slot every bottle becomes a $(item)splash potion$() and uses one gunpowder. Taking the card out drops what was in the screen."
+    }
+  ]
+}

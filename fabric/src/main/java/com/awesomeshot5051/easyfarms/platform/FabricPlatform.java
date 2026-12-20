@@ -66,6 +66,36 @@ public class FabricPlatform implements IPlatform {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack extractItem(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+                                                          net.minecraft.core.Direction side, java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int max) {
+        var storage = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, pos, side);
+        if (storage == null || max <= 0) return net.minecraft.world.item.ItemStack.EMPTY;
+        try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            for (var view : storage) {
+                if (view.isResourceBlank() || view.getAmount() <= 0) continue;
+                var variant = view.getResource();
+                if (!filter.test(variant.toStack(1))) continue;
+                long taken = storage.extract(variant, Math.min(max, view.getAmount()), tx);
+                if (taken > 0) {
+                    tx.commit();
+                    return variant.toStack((int) taken);
+                }
+            }
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int burnTime(net.minecraft.server.level.ServerLevel level, net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY)).create(java.util.Optional.empty());
+        return net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.getFromItem(stack,
+                net.minecraft.core.component.DataComponents.COOKING_FUEL, net.minecraft.world.item.component.CookingFuel::burnTime, context, 0);
+    }
+
+    @Override
     public int insertFluid(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side,
                            Identifier fluid, int millibuckets) {
         var storage = net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(level, pos, side);

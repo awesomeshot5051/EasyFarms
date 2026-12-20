@@ -8,7 +8,7 @@ recipes. Swap the items, get a different result.
 | Minecraft | Mod loaders | Java | Easy Farms |
 |---|---|---|---|
 | **26.4** | NeoForge 26.4.0.x, Fabric | 25 | 5.0.0 |
-| **26.3** | NeoForge 26.3.0.x, Fabric | 25 | 4.0.0 |
+| **26.3** | NeoForge 26.3.0.x, Fabric | 25 | 5.0.0 |
 | **26.1.2** | NeoForge 26.1.2.x, Fabric | 25 | 5.0.0 |
 | **1.21.1** | NeoForge 21.1.x, Fabric | 21 | 4.0.0 |
 <!-- versions:end -->

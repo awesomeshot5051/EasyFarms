@@ -1,0 +1,17 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:tool_restock",
+  "name": "Tool Restock Card",
+  "description": "When the farm's tool breaks, a replacement of the same kind is taken from a chest, barrel or other container next to the farm and put in the tool slot. A tool you remove by hand is not replaced.",
+  "kinds": [
+    "resource",
+    "plant",
+    "mob"
+  ],
+  "requires": "any",
+  "effects": [
+    {
+      "type": "easy_farms:tool_restock"
+    }
+  ]
+}

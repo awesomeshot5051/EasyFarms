@@ -24,12 +24,13 @@ public final class FarmEvents {
     }
 
     /**
-     * Vanilla skips a block's use when you sneak with an item in hand. Cards and dyes should still work while sneaking,
+     * Vanilla skips a block's use when you sneak with an item in hand. Cards, dyes and the Memory Card should still work while sneaking,
      * so the farm is allowed to handle them (the old farms did the same for an empty hand).
      */
     public static boolean allowsSneakUse(Level level, BlockPos pos, ItemStack held) {
         if (!(level.getBlockState(pos).getBlock() instanceof FarmBlock)) return false;
-        return held.has(DataComponents.DYE) || FarmUpgrade.isCard(level.registryAccess(), held);
+        return held.has(DataComponents.DYE) || FarmUpgrade.isCard(level.registryAccess(), held)
+                || held.is(com.awesomeshot5051.easyfarms.registry.ModItems.MEMORY_CARD.get());   // sneak-click copies; without this vanilla never calls the block
     }
 
     /** Call after registries are frozen: every dye item (including other mods') gets the behaviour. */

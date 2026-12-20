@@ -47,6 +47,7 @@ public final class FarmInfo {
             if (blockReason == 2) lines.add(Component.translatable("gui.easy_farms.blocked.paused"));
             if (blockReason == 3) lines.add(Component.translatable("gui.easy_farms.blocked.output_full"));
             if (blockReason == 4) lines.add(Component.translatable("gui.easy_farms.blocked.no_fluid"));
+            if (blockReason == 5) lines.add(Component.translatable("gui.easy_farms.blocked.no_fuel"));
             lines.add(Component.translatable("gui.easy_farms.progress", progressPercent));
             if (!toolName.isEmpty()) lines.add(Component.translatable("tooltip.easy_farms.tool", toolName));
             lines.add(infinite ? Component.translatable(toolName.isEmpty() ? "gui.easy_farms.inputs_infinite" : "gui.easy_farms.tool_infinite")

@@ -1,0 +1,15 @@
+{
+  "name": "Recipe Browser",
+  "category": "easy_farms:basics",
+  "icon": "minecraft:book",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "No JEI or EMI? The $(item)book$() arrow on the left of every farm screen opens the $(item)Recipe Browser$().$(br2)The list on the left shows every recipe of that farm. Type in the search box to find a recipe by what it makes, or by something that goes in. Scroll the list with the mouse wheel."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click a recipe to see its inputs, tool and the minimum tool tier, how long it takes, where the farm has to stand, and every drop with its count and chance (hover an item). Items that can be several things cycle once a second."
+    }
+  ]
+}

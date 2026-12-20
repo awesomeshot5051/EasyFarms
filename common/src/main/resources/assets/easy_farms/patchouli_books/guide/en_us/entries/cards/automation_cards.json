@@ -1,0 +1,19 @@
+{
+  "name": "Tool Restock and Input Feed",
+  "category": "easy_farms:cards",
+  "icon": "easy_farms:upgrade_card",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Two cards that take items from a chest, barrel or any storage next to the farm (faces set to Off in the Sides panel are skipped)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Tool Restock$(): when the farm's tool breaks, the same item (or any tool of the same kind and at least the same tier) is taken from the container and put in the tool slot at once. A tool you take out by hand is not replaced. Farms: Resource, Plant, Mob."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Input Feed$(): recipes with no tool use up their input items after their lifetime. With this card the farm takes the same items again from the container, so a Plant or Mob farm keeps going. Farms: all.$(br2)Crafted with a ring of eight items around one centre item; hover the card in a recipe viewer."
+    }
+  ]
+}

@@ -113,6 +113,36 @@ public class NeoForgePlatform implements IPlatform {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack extractItem(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+                                                          net.minecraft.core.Direction side, java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int max) {
+        var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, pos, side);
+        if (handler == null || max <= 0) return net.minecraft.world.item.ItemStack.EMPTY;
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            for (int i = 0; i < handler.size(); i++) {
+                var resource = handler.getResource(i);
+                int amount = handler.getAmountAsInt(i);
+                if (resource.isEmpty() || amount <= 0 || !filter.test(resource.toStack(1))) continue;
+                int taken = handler.extract(i, resource, Math.min(max, amount), tx);
+                if (taken > 0) {
+                    tx.commit();
+                    return resource.toStack(taken);
+                }
+            }
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int burnTime(net.minecraft.server.level.ServerLevel level, net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY)).create(java.util.Optional.empty());
+        return net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.getFromItem(stack,
+                net.minecraft.core.component.DataComponents.COOKING_FUEL, net.minecraft.world.item.component.CookingFuel::burnTime, context, 0);
+    }
+
+    @Override
     public int insertFluid(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side,
                            Identifier fluid, int millibuckets) {
         var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK, pos, side);

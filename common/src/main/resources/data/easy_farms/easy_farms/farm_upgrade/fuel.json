@@ -1,0 +1,28 @@
+{
+  "item": "easy_farms:upgrade_card",
+  "card": "easy_farms:fuel",
+  "name": "Fuel Card",
+  "description": "Like the Powered card, but the farm burns furnace fuel instead of using energy: diamond-tool speed while it burns. Put any fuel in the card's slot on the Catalysts screen. Efficiency cards make the fuel last longer. Cannot be used with the Powered card.",
+  "kinds": [
+    "resource",
+    "plant",
+    "mob",
+    "liquid"
+  ],
+  "requires": "any",
+  "restrictions": [
+    {
+      "excludes": [
+        "easy_farms:powered"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "type": "easy_farms:fuel",
+      "tier": "easy_farms:diamond",
+      "toolless_divisor": 4.0,
+      "burn_multiplier": 1.0
+    }
+  ]
+}

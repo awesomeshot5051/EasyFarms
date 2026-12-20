@@ -1,0 +1,28 @@
+{
+  "type": "easy_farms:liquid_farm",
+  "inputs": [
+    {
+      "ingredient": "minecraft:potion",
+      "potion": "minecraft:awkward",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:slime_block",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "visual": {
+    "type": "fluid",
+    "target": "easy_farms:potion_oozing"
+  },
+  "base_ticks": 2400,
+  "fluid": {
+    "fluid": "easy_farms:potion_oozing",
+    "amount": 1000
+  },
+  "visual_ticks": 0
+}
