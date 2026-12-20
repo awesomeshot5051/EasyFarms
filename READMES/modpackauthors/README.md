@@ -343,6 +343,7 @@ A card can be **exclusive** with other cards or tool enchantments, or **require*
 |---|---|
 | `when_drops` | Scope: the rule only applies while the farm's recipe drops one of these (item ids or `#tags`). Leave it out for a rule that always applies. A scoped rule does not apply while the farm has no recipe. |
 | `requires` | Upgrade ids (the farm_upgrade file id, e.g. `easy_farms:smelter`) that must be installed as well. |
+| `requires_any` | Upgrade ids of which at least one must be installed (the Efficiency card uses it: Powered or Fuel). |
 | `excludes` | Upgrade ids that cannot be installed together with this card. Both ways: you only have to write it on one of the two cards. |
 | `excludes_enchantments` | Enchantments on the farm's tool that make the card unusable. |
 | `requires_block_below` | Block ids or `#tags`; the farm must stand on one of them, or the card is refused and does nothing. Use it for heat sources (`create:blaze_burner`, `minecraft:lava`, `minecraft:magma_block`, `#minecraft:campfires`). Rechecked about once a second, so moving the farm switches the card off. |
@@ -368,13 +369,17 @@ The Capacity card uses `"max_count": 4, "stack_requires": ["easy_farms:powered"]
 | `easy_farms:smelt` | none | Smeltable recipes drop their smelted form. |
 | `easy_farms:nether_environment` | none | Recipes marked `nether` ignore their environment. |
 | `easy_farms:infinite_inputs` | none | The tool never wears out and the inputs are never consumed. |
-| `easy_farms:redstone_control` | none | The farm only works with a redstone signal. |
+| `easy_farms:redstone_control` | none | The Redstone card. The farm screen gets a button that cycles the redstone mode (saved with the farm, copied by the Memory Card): works while powered, works while NOT powered, or one cycle per rising edge (up to 16 pulses wait). |
+| `easy_farms:tool_restock` | none | When the farm's tool breaks, the same item (or any item of the broken tool's recipe tag with at least its tier rank) is pulled from a container next to the farm. A tool taken out by hand is not replaced. |
+| `easy_farms:input_feed` | none | After a toolless recipe uses up its inputs, the same items are pulled again from a container next to the farm (until each slot holds what it held before). |
+| `easy_farms:fuel` | `tier` (`easy_farms:diamond`), `toolless_divisor` (4), `burn_multiplier` (1) | Runs the farm on furnace fuel kept in a catalyst slot that accepts any fuel (the catalyst id `$fuel`). One item burns for its burn time x `burn_multiplier` working ticks. Works like `powered` otherwise: `tier` replaces the tool's speed if faster. Pair it with an `excludes` restriction on `easy_farms:powered`. |
+| `easy_farms:potion_bottler` | `interval_ticks` (10) | Liquid Farm: fills a glass bottle from a tank holding a fluid whose `fluid_container` has a `potion`; gunpowder makes it a splash potion. The farm screen gets a side screen with a bottle slot, a gunpowder slot and four potion slots (the farm's output slots; hoppers feed the bottle and gunpowder slots from the back). |
 | `easy_farms:input_lifetime` | `multiplier` | Multiplies how long the tool lasts (or, for toolless recipes, the inputs). |
 | `easy_farms:inscribe` | none | The Inscriber card: recipes with an `inscriber` object drop its drops instead. |
 | `easy_farms:drop_multiplier` | `multiplier` | Multiplies the item counts of each cycle. A fractional part is a chance of one more. |
 | `easy_farms:convert_drops` | `rules` | Turns the finished drops into other items. See below. |
 | `easy_farms:powered` | `capacity` (1000), `min_energy` (100), `energy_per_tick` (2), `tier` (`easy_farms:diamond`), `toolless_divisor` (4) | The farm runs on energy (needs an energy API: FE on NeoForge, Team Reborn Energy on Fabric). `tier` is a farm_tier whose speed replaces the tool's if faster; toolless recipes are divided by `toolless_divisor`. Stops below `min_energy`, drains `energy_per_tick` while working. The card's tooltip always says "FE or other energy generation mod required to use" as a hint (no mod list is checked, so any energy mod works); on Fabric the card is refused (tooltip in red) only if Team Reborn Energy is missing. |
-| `easy_farms:efficiency` | `energy_use_multiplier` (0.5) | Per installed card: multiplies the energy the Powered card drains per working tick (fractions carry over between ticks). The Efficiency card requires the Powered card through a `requires` restriction and stacks to 3 (`max_count`). |
+| `easy_farms:efficiency` | `energy_use_multiplier` (0.5) | Per installed card: multiplies the energy the Powered card drains per working tick (fractions carry over between ticks). The Efficiency card requires the Powered or the Fuel card (`requires_any`; it slows the Fuel card's burning by the same factor) and stacks to 3 (`max_count`). |
 | `easy_farms:chunk_loader` | none | Keeps the farm's chunk loaded through vanilla forced chunks (saved in the dimension's `easy_farms_chunk_loaders` data). A chunk already forced by /forceload is never released by it. |
 | `easy_farms:void_overflow` | none | Destroys items that do not fit the output slots (config `voidCardEnabled`). |
 | `easy_farms:output_filter` | none | A per-recipe list of blocked outputs, edited on the Filter screen (config `filterCardEnabled`). |
@@ -540,6 +545,9 @@ The hooks available on `UpgradeEffect`:
 | `infiniteInputs()` | When the tool or inputs would wear out | Stop that |
 | `inputLifetimeMultiplier()` | When the lifetime is computed | Make the tool (or the inputs) last longer or shorter |
 | `modifyDrops(farm, level, recipe, drops)` | Server side, after drops are rolled | Add to, remove from or change the drops |
+| `onServerTick(farm)` | Server side, every tick, before the pause checks (even when idle or paused) | Supply what the farm waits for (fuel), or act on neighbours |
+| `catalystItems()` | When the Catalysts screen is laid out | Ask for catalyst slots: item ids, `#tags`, or `$fuel` for any furnace fuel |
+| `controlsRedstone()` | Both sides | Show the redstone mode button |
 
 Effect types are synced to clients, so a server and its clients must have the same mod installed.
 
@@ -641,6 +649,10 @@ them only when that mod is installed. See Patchouli's documentation for the page
   "tint": 16777215
 }
 ```
+
+`potion` (optional, e.g. `"potion": "minecraft:healing"`) makes the fluid a potion: `filled` should be `minecraft:potion`, the bottled item is that
+potion (a splash potion for the Potion Bottler card with gunpowder) and the tank is tinted with the potion's colour, so `tint` is ignored.
+`tools/make_potion_data.py` generates the vanilla potions' brewing recipes (a potion input, the ingredient, a brewing stand) and containers. A recipe input can match one potion: `{"ingredient": "minecraft:potion", "potion": "minecraft:awkward"}`.
 
 Right-clicking a Liquid Farm holding `empty` takes `amount` mB from the tank (if it holds `fluid`) and gives `filled`. A fluid id that
 is not a registered game fluid (honey, milk) is a virtual fluid: the tank, screen and block draw it with `texture` and `tint`, and its
