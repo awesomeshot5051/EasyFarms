@@ -1,6 +1,8 @@
 {
     "curseforge": [
         "fabric|26.1.2|4.0.0",
-        "neoforge|26.1.2|4.0.0"
+        "fabric|26.1.2|5.0.0",
+        "neoforge|26.1.2|4.0.0",
+        "neoforge|26.1.2|5.0.0"
     ]
 }
