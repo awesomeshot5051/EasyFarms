@@ -1,0 +1,8 @@
+{
+  "fluid": "easy_farms:potion_oozing",
+  "empty": "minecraft:glass_bottle",
+  "filled": "minecraft:potion",
+  "potion": "minecraft:oozing",
+  "amount": 250,
+  "texture": "minecraft:block/water_still"
+}

@@ -10,7 +10,7 @@ recipes. Swap the items, get a different result.
 | **26.4** | NeoForge 26.4.0.x, Fabric | 25 | 5.0.0 |
 | **26.3** | NeoForge 26.3.0.x, Fabric | 25 | 5.0.0 |
 | **26.1.2** | NeoForge 26.1.2.x, Fabric | 25 | 5.0.0 |
-| **1.21.1** | NeoForge 21.1.x, Fabric | 21 | 4.0.0 |
+| **1.21.1** | NeoForge 21.1.x, Fabric | 21 | 5.0.0 |
 <!-- versions:end -->
 
 The same mod (and the same datapacks) on every version above. Features that only exist on one version say so.

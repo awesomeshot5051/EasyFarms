@@ -21,16 +21,18 @@ import java.util.List;
  * @param requires           upgrade ids (farm_upgrade file ids) that must be installed too, or the card cannot be added and does nothing
  * @param excludes           upgrade ids that cannot be installed together with this card (applies both ways)
  * @param excludesEnchantments enchantment ids on the farm's tool that make the card unusable
+ * @param requiresAny        upgrade ids of which at least one must be installed (the Efficiency card works with the Powered card or the Fuel card)
  * @param requiresBlockBelow block ids or {@code #tags}; the farm must stand on one of them (heat sources for Create-style cards)
  */
 public record UpgradeRestriction(List<String> whenDrops, List<ResourceLocation> requires, List<ResourceLocation> excludes,
-                                 List<ResourceLocation> excludesEnchantments, List<String> requiresBlockBelow) {
+                                 List<ResourceLocation> excludesEnchantments, List<String> requiresBlockBelow, List<ResourceLocation> requiresAny) {
     public static final Codec<UpgradeRestriction> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().optionalFieldOf("when_drops", List.of()).forGetter(UpgradeRestriction::whenDrops),
             ResourceLocation.CODEC.listOf().optionalFieldOf("requires", List.of()).forGetter(UpgradeRestriction::requires),
             ResourceLocation.CODEC.listOf().optionalFieldOf("excludes", List.of()).forGetter(UpgradeRestriction::excludes),
             ResourceLocation.CODEC.listOf().optionalFieldOf("excludes_enchantments", List.of()).forGetter(UpgradeRestriction::excludesEnchantments),
-            Codec.STRING.listOf().optionalFieldOf("requires_block_below", List.of()).forGetter(UpgradeRestriction::requiresBlockBelow)
+            Codec.STRING.listOf().optionalFieldOf("requires_block_below", List.of()).forGetter(UpgradeRestriction::requiresBlockBelow),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("requires_any", List.of()).forGetter(UpgradeRestriction::requiresAny)
     ).apply(i, UpgradeRestriction::new));
 
     /** True if the rule is in force for this recipe (a scoped rule never applies while the farm has no recipe). */

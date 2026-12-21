@@ -56,6 +56,16 @@ public interface IPlatform {
     net.minecraft.world.item.ItemStack insertItem(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
                                                   net.minecraft.core.Direction side, net.minecraft.world.item.ItemStack stack);
 
+    /**
+     * Takes up to {@code max} items out of the item container at {@code pos}, reached from {@code side}, from the first stack the filter accepts.
+     * Returns what was taken (empty if there is no container or nothing matched).
+     */
+    net.minecraft.world.item.ItemStack extractItem(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+                                                   net.minecraft.core.Direction side, java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int max);
+
+    /** Furnace burn time of a stack in ticks (0 = not a fuel). The loader asks its own fuel API so other mods' fuels count. */
+    int burnTime(net.minecraft.server.level.ServerLevel level, net.minecraft.world.item.ItemStack stack);
+
     /** Offers a fluid to the tank at {@code pos}, reached from {@code side}. Returns the millibuckets it took. */
     int insertFluid(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side,
                     ResourceLocation fluid, int millibuckets);

@@ -1,5 +1,61 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "easy_farms:item/card_lucky",
+      "predicate": {
+        "easy_farms:card": 1.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_plunder",
+      "predicate": {
+        "easy_farms:card": 2.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_yield",
+      "predicate": {
+        "easy_farms:card": 3.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_eco",
+      "predicate": {
+        "easy_farms:card": 4.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_tool_restock",
+      "predicate": {
+        "easy_farms:card": 5.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_input_feed",
+      "predicate": {
+        "easy_farms:card": 6.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_fuel",
+      "predicate": {
+        "easy_farms:card": 7.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_potion_bottler",
+      "predicate": {
+        "easy_farms:card": 8.0
+      }
+    },
+    {
+      "model": "easy_farms:item/card_ae2_importer",
+      "predicate": {
+        "easy_farms:card": 9.0
+      }
+    }
+  ],
   "textures": {
     "layer0": "easy_farms:item/upgrade_parent"
   }

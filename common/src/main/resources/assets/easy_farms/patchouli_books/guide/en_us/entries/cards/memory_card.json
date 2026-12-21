@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(thing)Sneak-click$() a farm with the card to $(item)copy$() its side settings (Auto-Export) and its filter lists. $(thing)Click$() another farm to $(item)paste$() them. Experience is never copied."
+      "text": "$(thing)Sneak-click$() a farm with the card to $(item)copy$() it: the redstone mode, the side settings (Auto-Export), the filter lists, the crafting targets, the variant choices and the $(item)upgrade cards$() it holds. $(thing)Click$() another farm to $(item)paste$() all of it. Pasting installs the cards the farm lacks from your inventory (creative mode needs none) and tells you how many were missing. Items in the slots and stored experience are never copied. Sneak-use the card in the air to clear it."
     },
     {
       "type": "patchouli:crafting",

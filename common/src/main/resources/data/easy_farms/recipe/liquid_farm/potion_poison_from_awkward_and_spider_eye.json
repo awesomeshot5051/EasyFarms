@@ -1,0 +1,28 @@
+{
+  "type": "easy_farms:liquid_farm",
+  "inputs": [
+    {
+      "item": "minecraft:potion",
+      "potion": "minecraft:awkward",
+      "count": 1
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 1
+    },
+    {
+      "item": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "visual": {
+    "type": "fluid",
+    "target": "easy_farms:potion_poison"
+  },
+  "base_ticks": 2400,
+  "fluid": {
+    "fluid": "easy_farms:potion_poison",
+    "amount": 1000
+  },
+  "visual_ticks": 0
+}

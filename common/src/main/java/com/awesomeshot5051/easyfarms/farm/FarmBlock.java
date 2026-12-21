@@ -132,21 +132,8 @@ public class FarmBlock extends Block implements EntityBlock {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (held.is(com.awesomeshot5051.easyfarms.registry.ModItems.MEMORY_CARD.get())) {
-            // Sneak: copy this farm's side and filter settings onto the card. Plain click: paste them onto this farm.
-            if (!level.isClientSide) {
-                if (player.isShiftKeyDown()) {
-                    held.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(farm.exportSettings()));
-                    player.displayClientMessage(Component.translatable("message.easy_farms.memory_copied"), true);
-                } else {
-                    var data = held.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-                    if (data == null) {
-                        player.displayClientMessage(Component.translatable("message.easy_farms.memory_empty"), true);
-                    } else {
-                        farm.importSettings(data.copyTag());
-                        player.displayClientMessage(Component.translatable("message.easy_farms.memory_pasted"), true);
-                    }
-                }
-            }
+            // A plain click pastes. Sneaking skips this method (vanilla), so the card's own useOn copies.
+            if (!level.isClientSide) com.awesomeshot5051.easyfarms.registry.MemoryCardItem.use(player, farm, held);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         boolean isCard = com.awesomeshot5051.easyfarms.tier.FarmUpgrade.isCard(level.registryAccess(), held);

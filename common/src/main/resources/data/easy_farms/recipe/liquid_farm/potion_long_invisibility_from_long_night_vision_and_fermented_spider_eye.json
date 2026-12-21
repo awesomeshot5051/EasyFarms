@@ -1,0 +1,28 @@
+{
+  "type": "easy_farms:liquid_farm",
+  "inputs": [
+    {
+      "item": "minecraft:potion",
+      "potion": "minecraft:long_night_vision",
+      "count": 1
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 1
+    },
+    {
+      "item": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "visual": {
+    "type": "fluid",
+    "target": "easy_farms:potion_long_invisibility"
+  },
+  "base_ticks": 2400,
+  "fluid": {
+    "fluid": "easy_farms:potion_long_invisibility",
+    "amount": 1000
+  },
+  "visual_ticks": 0
+}

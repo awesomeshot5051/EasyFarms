@@ -78,7 +78,7 @@ public class FarmRecipeCategory implements IRecipeCategory<RecipeHolder<FarmReci
         int x = 4;
         for (SizedIngredient input : recipe.inputs()) {
             List<ItemStack> stacks = new ArrayList<>();
-            for (ItemStack s : input.getItems()) stacks.add(s);
+            input.stacks().forEach(stacks::add);
             builder.addSlot(RecipeIngredientRole.INPUT, x, INPUT_Y).addItemStacks(stacks);
             x += SLOT;
         }
@@ -162,10 +162,16 @@ public class FarmRecipeCategory implements IRecipeCategory<RecipeHolder<FarmReci
         if (recipe.fluid().isPresent()) {
             var out = recipe.fluid().get();
             ItemStack bucket = new ItemStack(BuiltInRegistries.FLUID.get(out.fluid()).getBucket());
+            if (bucket.isEmpty() && Minecraft.getInstance().level != null) {
+                // a virtual fluid (honey, milk, a potion) shows as the item it fills a container with
+                var container = com.awesomeshot5051.easyfarms.tier.FluidContainer.of(Minecraft.getInstance().level.registryAccess(), out.fluid());
+                if (container != null) bucket = container.filledStack();
+            }
             if (!bucket.isEmpty()) {
+                final ItemStack finalBucket = bucket;
                 int col = i % 9, row = i / 9;
                 builder.addSlot(RecipeIngredientRole.OUTPUT, 4 + col * SLOT, OUTPUT_Y + row * SLOT).addItemStack(bucket)
-                        .addRichTooltipCallback((slot, tooltip) -> tooltip.add(Component.translatable("gui.easy_farms.jei.fluid", out.amount(), bucket.getHoverName())));
+                        .addRichTooltipCallback((slot, tooltip) -> tooltip.add(Component.translatable("gui.easy_farms.jei.fluid", out.amount(), finalBucket.getHoverName())));
                 i++;
             }
         }

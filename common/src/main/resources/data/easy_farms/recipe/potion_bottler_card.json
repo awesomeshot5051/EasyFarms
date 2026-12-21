@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "BSB",
+    "GBG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "S": {
+      "item": "minecraft:brewing_stand"
+    }
+  },
+  "result": {
+    "id": "easy_farms:upgrade_card",
+    "count": 1,
+    "components": {
+      "easy_farms:card": "easy_farms:potion_bottler"
+    }
+  }
+}

@@ -30,6 +30,8 @@ public class EasyFarmsFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientCommon.init();
+        net.fabricmc.fabric.api.object.builder.v1.client.model.FabricModelPredicateProviderRegistry.register(com.awesomeshot5051.easyfarms.registry.ModItems.UPGRADE_CARD.get(), com.awesomeshot5051.easyfarms.client.CardModels.PROPERTY,
+                (stack, level, entity, seed) -> com.awesomeshot5051.easyfarms.client.CardModels.value(stack));
         com.awesomeshot5051.easyfarms.platform.FabricPlatform.registerClientReceivers();
         BlockEntityRenderers.register(EasyFarms.FARM_BE.get(), FarmRenderer::new);
         MenuScreens.register(ModMenus.FARM.get(), FarmScreen::new);

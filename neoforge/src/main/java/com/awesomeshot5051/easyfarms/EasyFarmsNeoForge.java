@@ -34,6 +34,7 @@ public class EasyFarmsNeoForge {
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(FarmEvents::registerDispenserBehaviors);
+        event.enqueueWork(com.awesomeshot5051.easyfarms.registry.ModStats::bootstrap);
         // Auto Importer cards: each network's code is only touched when that mod is installed.
         if (Services.PLATFORM.isModLoaded("ae2")) {
             com.awesomeshot5051.easyfarms.farm.network.NetworkImporters.register("ae2", new com.awesomeshot5051.easyfarms.compat.ae2.Ae2Importer());

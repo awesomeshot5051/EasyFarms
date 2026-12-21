@@ -54,5 +54,6 @@ public class EasyFarmsFabric implements ModInitializer {
         }
 
         FarmEvents.registerDispenserBehaviors();
+        com.awesomeshot5051.easyfarms.registry.ModStats.bootstrap();
     }
 }

@@ -115,6 +115,7 @@ public record FarmUpgrade(Item item, Optional<ResourceLocation> card, Optional<C
                 for (var extra : rule.with()) if (extra.catalyst() && !items.contains(extra.from())) items.add(extra.from());
             }
         }
+        for (var effect : effects) for (String item : effect.catalystItems()) if (!items.contains(item)) items.add(item);
         return items;
     }
 

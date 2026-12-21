@@ -113,7 +113,10 @@ public final class UpgradeEffects {
         }
     }
 
-    /** The farm only works while it has a redstone signal. */
+    /**
+     * The Redstone card. The farm's redstone mode (set with the button on its screen, copied by the Memory Card) decides what the signal does:
+     * 0 works while powered, 1 works while NOT powered, 2 runs exactly one cycle for every rising edge (a pulse).
+     */
     public record RedstoneControl() implements UpgradeEffect {
         public static final MapCodec<RedstoneControl> CODEC = MapCodec.unit(new RedstoneControl());
 
@@ -124,7 +127,12 @@ public final class UpgradeEffects {
 
         @Override
         public boolean pausesFarm(FarmBlockEntity farm) {
-            return farm.getLevel() != null && !farm.getLevel().hasNeighborSignal(farm.getBlockPos());
+            return !farm.redstoneAllows();
+        }
+
+        @Override
+        public boolean controlsRedstone() {
+            return true;
         }
     }
 
@@ -757,6 +765,133 @@ public final class UpgradeEffects {
         }
     }
 
+    /**
+     * The Tool Restock card: when the farm's tool breaks, a replacement of the same kind is taken from a container next to the farm (a chest, a
+     * barrel, a hopper's buffer, a storage mod's inventory...) and put into the tool slot at once, so a long-running farm does not stop.
+     * A tool you take out by hand is not replaced.
+     */
+    public record RestockTool() implements UpgradeEffect {
+        public static final MapCodec<RestockTool> CODEC = MapCodec.unit(new RestockTool());
+
+        @Override
+        public MapCodec<? extends UpgradeEffect> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public void onServerTick(FarmBlockEntity farm) {
+            farm.restockToolTick();
+        }
+    }
+
+    /**
+     * The Input Feed card: when a toolless recipe uses up its inputs (they only last their lifetime), the farm takes the same items again from
+     * a container next to it, so a Plant or Mob Farm keeps going. Needs the items to be in the container.
+     */
+    public record FeedInputs() implements UpgradeEffect {
+        public static final MapCodec<FeedInputs> CODEC = MapCodec.unit(new FeedInputs());
+
+        @Override
+        public MapCodec<? extends UpgradeEffect> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean feedsInputs() {
+            return true;
+        }
+
+        @Override
+        public void onServerTick(FarmBlockEntity farm) {
+            farm.feedInputsTick();
+        }
+    }
+
+    /**
+     * The Fuel card: the Powered card, but the farm burns furnace fuel from the card's slot instead of using energy. One fuel item burns for its
+     * furnace burn time (times {@code burn_multiplier}) of working ticks. While it burns the farm works at the speed of {@code tier} (diamond by
+     * default), and recipes without a tool are divided by {@code toolless_divisor}. Efficiency cards make the fuel last longer, as they do energy.
+     * Without fuel the farm waits.
+     * <pre>{"type": "easy_farms:fuel", "tier": "easy_farms:diamond", "toolless_divisor": 4, "burn_multiplier": 1}</pre>
+     */
+    public record Fuel(ResourceLocation tier, double toollessDivisor, double burnMultiplier) implements UpgradeEffect {
+        /** The catalyst "item" that accepts any furnace fuel. */
+        public static final String FUEL_SLOT = "$fuel";
+        public static final MapCodec<Fuel> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                ResourceLocation.CODEC.optionalFieldOf("tier", ResourceLocation.fromNamespaceAndPath(EasyFarms.MODID, "diamond")).forGetter(Fuel::tier),
+                Codec.DOUBLE.optionalFieldOf("toolless_divisor", 4.0).forGetter(Fuel::toollessDivisor),
+                Codec.doubleRange(0.01, 1000).optionalFieldOf("burn_multiplier", 1.0).forGetter(Fuel::burnMultiplier)
+        ).apply(i, Fuel::new));
+
+        @Override
+        public MapCodec<? extends UpgradeEffect> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public List<String> catalystItems() {
+            return List.of(FUEL_SLOT);
+        }
+
+        @Override
+        public boolean pausesFarm(FarmBlockEntity farm) {
+            return farm.fuelBurn() <= 0;
+        }
+
+        @Override
+        public boolean outOfFuel(FarmBlockEntity farm) {
+            return farm.fuelBurn() <= 0;
+        }
+
+        @Override
+        public void onServerTick(FarmBlockEntity farm) {
+            farm.igniteFuel(burnMultiplier);
+        }
+
+        @Override
+        public void onWorkTick(FarmBlockEntity farm) {
+            double rate = 1;
+            for (UpgradeEffect e : farm.effects()) rate *= e.energyUseMultiplier();   // Efficiency cards
+            farm.burnFuel(rate);
+        }
+
+        @Override
+        public com.awesomeshot5051.easyfarms.tier.FarmTier overrideTier(FarmBlockEntity farm, com.awesomeshot5051.easyfarms.tier.FarmTier current) {
+            if (farm.getLevel() == null) return current;
+            var registry = farm.getLevel().registryAccess().registryOrThrow(com.awesomeshot5051.easyfarms.tier.FarmTier.REGISTRY_KEY);
+            var fueled = registry.get(tier);
+            if (fueled == null) return current;
+            return current == null || fueled.speedDivisor() > current.speedDivisor() ? fueled : current;
+        }
+
+        @Override
+        public double modifyCycleTicks(FarmBlockEntity farm, FarmRecipe r, double ticks) {
+            if (!r.toolless() || toollessDivisor <= 1) return ticks;
+            return (ticks - r.visualTicks()) / toollessDivisor + r.visualTicks();
+        }
+    }
+
+    /**
+     * The Potion Bottler card (Liquid Farm): the farm's screen gets a side screen with a slot for glass bottles, a slot for gunpowder (optional) and
+     * four slots for the bottled potions. Each bottle is filled with 250 mB from a tank holding a potion; with gunpowder in its slot every bottle
+     * becomes a splash potion and uses one gunpowder.
+     */
+    public record PotionBottler(int intervalTicks) implements UpgradeEffect {
+        public static final MapCodec<PotionBottler> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.intRange(1, 1200).optionalFieldOf("interval_ticks", 10).forGetter(PotionBottler::intervalTicks)
+        ).apply(i, PotionBottler::new));
+
+        @Override
+        public MapCodec<? extends UpgradeEffect> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public void onServerTick(FarmBlockEntity farm) {
+            if (farm.getLevel() != null && farm.getLevel().getGameTime() % intervalTicks == 0) farm.bottlePotion();
+        }
+    }
+
     public static final Supplier<MapCodec<VoidOverflow>> VOID_OVERFLOW = Services.PLATFORM.register(KEY, "void_overflow", () -> VoidOverflow.CODEC);
     public static final Supplier<MapCodec<Experience>> EXPERIENCE = Services.PLATFORM.register(KEY, "experience", () -> Experience.CODEC);
     public static final Supplier<MapCodec<OutputFilter>> OUTPUT_FILTER = Services.PLATFORM.register(KEY, "output_filter", () -> OutputFilter.CODEC);
@@ -779,6 +914,11 @@ public final class UpgradeEffects {
     public static final Supplier<MapCodec<SpeedupScale>> SPEEDUP_SCALE = Services.PLATFORM.register(KEY, "speedup_scale", () -> SpeedupScale.CODEC);
     public static final Supplier<MapCodec<EnchantBonus>> ENCHANT_BONUS = Services.PLATFORM.register(KEY, "enchant_bonus", () -> EnchantBonus.CODEC);
     public static final Supplier<MapCodec<DropMultiplier>> DROP_MULTIPLIER = Services.PLATFORM.register(KEY, "drop_multiplier", () -> DropMultiplier.CODEC);
+
+    public static final Supplier<MapCodec<RestockTool>> RESTOCK_TOOL = Services.PLATFORM.register(KEY, "tool_restock", () -> RestockTool.CODEC);
+    public static final Supplier<MapCodec<FeedInputs>> FEED_INPUTS = Services.PLATFORM.register(KEY, "input_feed", () -> FeedInputs.CODEC);
+    public static final Supplier<MapCodec<Fuel>> FUEL = Services.PLATFORM.register(KEY, "fuel", () -> Fuel.CODEC);
+    public static final Supplier<MapCodec<PotionBottler>> POTION_BOTTLER = Services.PLATFORM.register(KEY, "potion_bottler", () -> PotionBottler.CODEC);
 
     public static void init() {
         // class load registers the effect types

@@ -38,6 +38,9 @@ public class EasyFarmsNeoForgeClient {
         modBus.addListener(EasyFarmsNeoForgeClient::registerExtensions);
         modBus.addListener(EasyFarmsNeoForgeClient::registerScreens);
         modBus.addListener(EasyFarmsNeoForgeClient::registerColors);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                net.minecraft.client.renderer.item.ItemProperties.register(com.awesomeshot5051.easyfarms.registry.ModItems.UPGRADE_CARD.get(),
+                        com.awesomeshot5051.easyfarms.client.CardModels.PROPERTY, (stack, level, entity, seed) -> com.awesomeshot5051.easyfarms.client.CardModels.value(stack))));
         // Create's Ponder is optional: the scene plugin class is only touched while it is loaded
         if (net.neoforged.fml.ModList.get().isLoaded("ponder")) {
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->

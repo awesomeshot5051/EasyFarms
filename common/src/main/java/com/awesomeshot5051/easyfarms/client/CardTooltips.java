@@ -53,7 +53,7 @@ public final class CardTooltips {
 
     private static void addRestrictions(FarmUpgrade upgrade, net.minecraft.core.RegistryAccess access, List<Component> tooltip) {
         for (var r : upgrade.restrictions()) {
-            if (r.requires().isEmpty() && r.excludes().isEmpty() && r.excludesEnchantments().isEmpty() && r.requiresBlockBelow().isEmpty()) continue;
+            if (r.requires().isEmpty() && r.requiresAny().isEmpty() && r.excludes().isEmpty() && r.excludesEnchantments().isEmpty() && r.requiresBlockBelow().isEmpty()) continue;
             if (!r.whenDrops().isEmpty()) {
                 List<Component> drops = r.whenDrops().stream().map(CardTooltips::dropName).toList();
                 tooltip.add(Component.translatable("tooltip.easy_farms.card_when", ComponentUtils.formatList(drops, Component.literal(", "))).withStyle(ChatFormatting.DARK_GRAY));
@@ -66,6 +66,13 @@ public final class CardTooltips {
             for (var id : r.requires()) {
                 FarmUpgrade other = FarmUpgrade.byId(access, id);
                 tooltip.add(Component.translatable("gui.easy_farms.restriction.requires", other != null ? other.displayName() : Component.literal(id.toString())).withStyle(ChatFormatting.YELLOW));
+            }
+            if (!r.requiresAny().isEmpty()) {
+                List<Component> names = r.requiresAny().stream().map(id -> {
+                    FarmUpgrade other = FarmUpgrade.byId(access, id);
+                    return other != null ? other.displayName() : Component.literal(id.toString());
+                }).toList();
+                tooltip.add(Component.translatable("gui.easy_farms.restriction.requires_any", ComponentUtils.formatList(names, Component.literal(" / "))).withStyle(ChatFormatting.YELLOW));
             }
             for (var id : r.excludes()) {
                 FarmUpgrade other = FarmUpgrade.byId(access, id);

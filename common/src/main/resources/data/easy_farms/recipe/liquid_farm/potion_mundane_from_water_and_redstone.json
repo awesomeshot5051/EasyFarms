@@ -1,0 +1,28 @@
+{
+  "type": "easy_farms:liquid_farm",
+  "inputs": [
+    {
+      "item": "minecraft:potion",
+      "potion": "minecraft:water",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    },
+    {
+      "item": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "visual": {
+    "type": "fluid",
+    "target": "easy_farms:potion_mundane"
+  },
+  "base_ticks": 2400,
+  "fluid": {
+    "fluid": "easy_farms:potion_mundane",
+    "amount": 1000
+  },
+  "visual_ticks": 0
+}

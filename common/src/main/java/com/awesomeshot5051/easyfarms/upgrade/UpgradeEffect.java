@@ -77,6 +77,33 @@ public interface UpgradeEffect {
     default void onWorkTick(FarmBlockEntity farm) {
     }
 
+    /**
+     * Server side, once per tick whether or not the farm works (even idle, paused or full). Runs before the pause checks, so a card
+     * that supplies what the farm is waiting for (fuel) can act first.
+     */
+    default void onServerTick(FarmBlockEntity farm) {
+    }
+
+    /** True if this card makes the farm's redstone signal selectable between modes (Redstone card): the farm screen shows the mode button. */
+    default boolean controlsRedstone() {
+        return false;
+    }
+
+    /** True if this card refills the farm's input slots from neighbouring containers after the farm used them up (Input Feed card). */
+    default boolean feedsInputs() {
+        return false;
+    }
+
+    /** True while this card has run out of what it burns (Fuel card); the farm's screen then says it is out of fuel instead of paused. */
+    default boolean outOfFuel(FarmBlockEntity farm) {
+        return false;
+    }
+
+    /** Catalyst items (ids, {@code #tags}, or {@code $fuel}) this card needs in the farm's Catalysts screen, one slot each. */
+    default List<String> catalystItems() {
+        return List.of();
+    }
+
     /** Base energy capacity (ME) this card gives the farm; 0 for cards that need no power. */
     default long energyCapacity() {
         return 0;

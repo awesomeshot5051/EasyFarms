@@ -1,6 +1,7 @@
 package com.awesomeshot5051.easyfarms.data;
 
 import com.awesomeshot5051.easyfarms.EasyFarms;
+import com.awesomeshot5051.easyfarms.client.CardModels;
 import com.awesomeshot5051.easyfarms.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -17,8 +18,15 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         ModItems.UPGRADES.forEach(card -> basicItem(card.get()));
+        basicItem(ModItems.MEMORY_CARD.get());
         // The blank datapack card: one shared texture.
-        withExistingParent("upgrade_card", "item/generated").texture("layer0", modLoc("item/upgrade_parent"));
+        // Built-in datapack cards: their own texture each, picked by the easy_farms:card item property (see CardModels).
+        ItemModelBuilder blank = withExistingParent("upgrade_card", "item/generated").texture("layer0", modLoc("item/upgrade_parent"));
+        for (int i = 0; i < CardModels.CARDS.size(); i++) {
+            String name = "card_" + CardModels.CARDS.get(i);
+            withExistingParent(name, "item/generated").texture("layer0", modLoc("item/" + name));
+            blank.override().predicate(CardModels.PROPERTY, i + 1).model(new ModelFile.UncheckedModelFile(modLoc("item/" + name))).end();
+        }
         for (var kind : EasyFarms.FARM_BLOCKS.keySet()) {
             // builtin/entity hands rendering to FarmItemRenderer (glass case + tool/mob/plant); display values are the old farms'.
             ItemModelBuilder model = getBuilder(kind.id()).parent(new ModelFile.UncheckedModelFile("builtin/entity"));

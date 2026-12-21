@@ -6,6 +6,7 @@ import com.awesomeshot5051.easyfarms.recipe.FarmRecipe;
 import com.awesomeshot5051.easyfarms.recipe.SizedIngredient;
 import com.awesomeshot5051.easyfarms.tier.FarmTier;
 import com.awesomeshot5051.easyfarms.tier.FarmUpgrade;
+import com.awesomeshot5051.easyfarms.tier.FluidContainer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -32,6 +33,9 @@ public final class FarmValidator {
             String where = "recipe " + holder.id();
             for (SizedIngredient input : recipe.inputs()) {
                 if (input.getItems().length == 0) problems.add(where + ": an input matches no item");
+                input.potion().ifPresent(id -> {
+                    if (BuiltInRegistries.POTION.getHolder(id).isEmpty()) problems.add(where + ": input potion " + id + " does not exist");
+                });
             }
             recipe.tool().ifPresent(tag -> {
                 if (BuiltInRegistries.ITEM.getTag(tag).map(t -> t.size() == 0).orElse(true)) problems.add(where + ": tool tag #" + tag.location() + " is empty or missing");
@@ -39,7 +43,12 @@ public final class FarmValidator {
             if (recipe.drops().isEmpty() && recipe.fluid().isEmpty() && recipe.inscriber().isEmpty()) problems.add(where + ": has no drops and no fluid output");
             for (DropEntry drop : recipe.drops()) checkDrop(problems, where, drop);
             recipe.inscriber().ifPresent(i -> i.drops().forEach(d -> checkDrop(problems, where + " (inscriber)", d)));
-            if (!BuiltInRegistries.ITEM.containsKey(recipe.visual().target()) && !BuiltInRegistries.BLOCK.containsKey(recipe.visual().target())
+            if (recipe.visual().type().equals("fluid")) {
+                // a fluid is a registered fluid, or a virtual one (honey, milk, potions) that a fluid_container file defines
+                if (!BuiltInRegistries.FLUID.containsKey(recipe.visual().target()) && FluidContainer.of(server.registryAccess(), recipe.visual().target()) == null) {
+                    problems.add(where + ": fluid " + recipe.visual().target() + " is neither a game fluid nor defined by a fluid_container file");
+                }
+            } else if (!BuiltInRegistries.ITEM.containsKey(recipe.visual().target()) && !BuiltInRegistries.BLOCK.containsKey(recipe.visual().target())
                     && !BuiltInRegistries.ENTITY_TYPE.containsKey(recipe.visual().target())) {
                 problems.add(where + ": visual target " + recipe.visual().target() + " is not an item, block or entity");
             }
@@ -47,6 +56,7 @@ public final class FarmValidator {
             StringBuilder key = new StringBuilder(recipe.kind().id()).append('|').append(recipe.tool().map(t -> t.location().toString()).orElse("-"));
             for (SizedIngredient input : recipe.inputs()) {
                 key.append('|');
+                input.potion().ifPresent(id -> key.append(id).append('@'));
                 for (var stack : input.getItems()) key.append(BuiltInRegistries.ITEM.getKey(stack.getItem())).append(',');
             }
             if (!seen.add(key.toString())) problems.add(where + ": same inputs and tool as another " + recipe.kind().id() + " recipe");
@@ -57,6 +67,18 @@ public final class FarmValidator {
             String where = "upgrade " + entry.getKey().location();
             if (upgrade.kinds().isEmpty()) problems.add(where + ": lists no farm kinds");
             if (upgrade.effects().isEmpty()) problems.add(where + ": has no effects");
+        }
+        var containers = server.registryAccess().registry(FluidContainer.REGISTRY_KEY);
+        if (containers.isPresent()) {
+            for (var entry : containers.get().entrySet()) {
+                FluidContainer c = entry.getValue();
+                String where = "fluid_container " + entry.getKey().location();
+                if (!BuiltInRegistries.ITEM.containsKey(c.empty())) problems.add(where + ": empty item " + c.empty() + " is not an item");
+                if (!BuiltInRegistries.ITEM.containsKey(c.filled())) problems.add(where + ": filled item " + c.filled() + " is not an item");
+                c.potion().ifPresent(id -> {
+                    if (BuiltInRegistries.POTION.getHolder(id).isEmpty()) problems.add(where + ": potion " + id + " does not exist");
+                });
+            }
         }
         var tiers = server.registryAccess().registryOrThrow(FarmTier.REGISTRY_KEY);
         for (var entry : tiers.entrySet()) {
